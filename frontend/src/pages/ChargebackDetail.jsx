@@ -16,6 +16,7 @@ export default function ChargebackDetail() {
   const [d, setD] = useState(null);
   const [draft, setDraft] = useState("");
   const [values, setValues] = useState({});
+  const [approver, setApprover] = useState("");
   const [error, setError] = useState(null);
 
   const show = (detail) => { setD(detail); setDraft(detail.draft); setValues(detail.chargeback.evidence || {}); setError(null); };
@@ -27,6 +28,8 @@ export default function ChargebackDetail() {
   const cb = d.chargeback;
   const open = cb.status === "open";
   const rec = d.recommendation;
+  const approvedNow = !!d.approval && d.approval.response_text === draft;
+  const canExport = !!d.approval && (!open || approvedNow);
 
   const upload = async (item, file) => {
     if (!file) return;
@@ -37,7 +40,7 @@ export default function ChargebackDetail() {
 
   return (
     <div className="space-y-6">
-      <Link to="/chargebacks" className="text-sm text-brand-600 hover:underline">← All chargebacks</Link>
+      <Link to="/chargebacks" className="text-sm text-brand-700 hover:underline">← All chargebacks</Link>
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-xl font-semibold">{cb.id}</h1>
         <span className={`rounded-full px-2 py-0.5 text-xs ring-1 ${CB_STATUS[cb.status]}`}>{cb.status}</span>
@@ -49,7 +52,7 @@ export default function ChargebackDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Original payment">
           <dl className="space-y-1 text-sm">
-            <p><span className="text-slate-500">Payment</span> <Link to={`/payments/${d.payment.id}`} className="font-mono text-brand-600">{d.payment.id}</Link></p>
+            <p><span className="text-slate-500">Payment</span> <Link to={`/payments/${d.payment.id}`} className="font-mono text-brand-700">{d.payment.id}</Link></p>
             <p><span className="text-slate-500">Customer</span> {d.payment.customer_id}</p>
             <p><span className="text-slate-500">Method</span> {d.payment.payment_method.replace("_", " ")}</p>
             <p><span className="text-slate-500">Fraud score at the time</span> <b>{d.payment.risk_score.toFixed(3)}</b> ({d.payment.decision})</p>
@@ -94,7 +97,7 @@ export default function ChargebackDetail() {
                   className="min-w-64 flex-1 rounded-lg border border-slate-300 px-3 py-1.5" />
               )}
               {open && (
-                <label className="cursor-pointer text-brand-600 hover:underline">
+                <label className="cursor-pointer text-brand-700 hover:underline">
                   {item.has_file ? "Add another file" : "Attach file"}
                   <input type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" className="hidden" onChange={(e) => upload(item.item, e.target.files[0])} />
                 </label>
@@ -107,7 +110,7 @@ export default function ChargebackDetail() {
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Attached files</p>
             {d.files.map((f) => (
               <a key={f.id} href={`/api/chargebacks/${id}/files/${f.id}`} target="_blank" rel="noreferrer"
-                className="mr-4 text-brand-600 hover:underline">{f.filename} ({Math.ceil(f.size_bytes / 1024)} KB)</a>
+                className="mr-4 text-brand-700 hover:underline">{f.filename} ({Math.ceil(f.size_bytes / 1024)} KB)</a>
             ))}
           </div>
         )}
@@ -117,14 +120,42 @@ export default function ChargebackDetail() {
         )}
       </Card>
 
-      <Card title={open ? "Draft reply to the bank (edit before sending)" : "Reply sent to the bank"}>
+      <Card title={open ? "Draft reply to the bank (edit, then approve)" : "Reply sent to the bank"}>
         <textarea value={draft} onChange={(e) => setDraft(e.target.value)} disabled={!open} rows={16}
           className="w-full rounded-lg border border-slate-300 p-3 font-mono text-xs" />
+
+        {open && (
+          <div className={`mt-3 rounded-lg px-4 py-3 text-sm ring-1 ${approvedNow ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
+            : d.approval ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-slate-50 text-slate-700 ring-slate-200"}`}>
+            {approvedNow ? (
+              <p>✓ Approved by <b>{d.approval.approved_by}</b> on {new Date(d.approval.approved_at).toLocaleString("en-IN")}. You can now download the evidence pack or send it.</p>
+            ) : d.approval ? (
+              <p>The text was edited after {d.approval.approved_by} approved it. It needs approval again before export or sending.</p>
+            ) : (
+              <p>Step 1: a person must read and approve this exact text. Export and sending stay locked until then.</p>
+            )}
+            {!approvedNow && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input value={approver} onChange={(e) => setApprover(e.target.value)} placeholder="Your name"
+                  className="w-48 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900" />
+                <button onClick={() => run(api.approveChargeback(id, draft, approver))} disabled={approver.trim().length < 2}
+                  className="rounded-lg bg-brand-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50">
+                  I have checked this reply — approve
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="mt-3 flex flex-wrap gap-2">
+          {canExport && (
+            <a href={`/api/chargebacks/${id}/export`}
+              className="rounded-lg px-4 py-2 text-sm font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">Download evidence pack (.zip)</a>
+          )}
           {open && (
             <>
-              <button onClick={() => run(api.submitChargeback(id, draft))}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Send evidence to bank</button>
+              <button onClick={() => run(api.submitChargeback(id, draft))} disabled={!approvedNow}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40">Send evidence to bank</button>
               <button onClick={() => run(api.acceptChargeback(id))}
                 className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">Accept and refund</button>
             </>

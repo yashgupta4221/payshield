@@ -50,4 +50,9 @@ export const api = {
   cases: () => request("/evidence/cases"),
   prCurves: () => request("/evidence/pr-curves"),
   benchmark: (runs) => request(`/evidence/benchmark?runs=${runs}`, { method: "POST" }),
+  neighbourhood: (id, hops) => request(`/rings/payment/${encodeURIComponent(id)}?hops=${hops}`),
+  neighbourhoodExamples: () => request("/rings/payment/examples"),
+  approveChargeback: (id, response_text, approved_by) => post(`/chargebacks/${id}/approve`, { response_text, approved_by }),
+  returnsBatch: (csv) => post("/returns/score-batch", { csv }),
+  returnsSample: () => request("/returns/sample-csv"),
 };

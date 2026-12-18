@@ -166,3 +166,89 @@ def cluster_graph(scorer: RiskScorer, cluster_id: str, max_nodes: int = 160) -> 
                 "edges": [{"source": a, "target": b} for a, b in sub.edges],
                 "truncated": len(nodes) > max_nodes}
     return None
+
+
+# ---------------------------------------------------------------------------
+# Neighbourhood of ONE payment: everything linked to it within a few hops
+# ---------------------------------------------------------------------------
+def _payment_cluster(g: nx.Graph, node: str, review_threshold: float) -> dict | None:
+    nodes = nx.node_connected_component(g, node)
+    sub = g.subgraph(nodes)
+    for c in summarize(sub, review_threshold, min_customers=1):
+        return c
+    return None
+
+
+def neighbourhood(scorer: RiskScorer, payment_id: str, hops: int = 2, max_nodes: int = 120) -> dict | None:
+    """The payment, its device/card/email, and the other payments that share them.
+
+    hops = how many 'payment -> identity -> payment' steps to follow (1 = direct links only).
+    """
+    df = scored_test_period(scorer)
+    g = build_graph(df)
+    start = f"pay:{payment_id}"
+    if start not in g:
+        return None
+    dist = nx.single_source_shortest_path_length(g, start, cutoff=2 * hops)
+    keep = sorted(dist, key=lambda n: (dist[n], n))[:max_nodes]          # nearest first
+    sub = g.subgraph(keep)
+    pos = nx.spring_layout(sub, seed=4, k=0.45)
+    me = g.nodes[start]
+    nodes, linked_payments, identities = [], [], []
+    for n in sub.nodes:
+        data = sub.nodes[n]
+        node = {"id": n, "kind": data["kind"], "label": n.split(":", 1)[1], "hops": dist[n] // 2,
+                "x": round(float(pos[n][0]), 4), "y": round(float(pos[n][1]), 4), "is_start": n == start}
+        if data["kind"] == "payment":
+            node.update(risk=round(data["risk"], 4), customer=data["customer"], amount=data["amount"])
+            if n != start:
+                linked_payments.append(node)
+        else:
+            users = {g.nodes[p]["customer"] for p in g.neighbors(n)}
+            node.update(customers=len(users), payments=g.degree(n))
+            identities.append(node)
+        nodes.append(node)
+    other_customers = {p["customer"] for p in linked_payments} - {me["customer"]}
+    cluster = _payment_cluster(g, start, scorer.review_threshold)
+    risks = [p["risk"] for p in linked_payments]
+    return {
+        "payment": {"id": payment_id, "customer": me["customer"], "amount": me["amount"],
+                    "risk": round(me["risk"], 4), "is_fraud": me["fraud"]},
+        "hops": hops,
+        "summary": {
+            "linked_payments": len(linked_payments),
+            "other_customers": len(other_customers),
+            "shared_identities": sum(1 for i in identities if i["customers"] > 1),
+            "linked_high_risk": sum(1 for r in risks if r >= scorer.review_threshold),
+            "linked_amount": round(sum(p["amount"] for p in linked_payments), 2),
+            "max_linked_risk": round(max(risks), 4) if risks else None,
+        },
+        "cluster": {"cluster_id": cluster["cluster_id"], "verdict": cluster["verdict"], "customers": cluster["customers"]}
+                   if cluster and cluster["customers"] >= 3 else None,
+        "identities": sorted([{k: i[k] for k in ("kind", "label", "customers", "payments", "hops")} for i in identities],
+                             key=lambda i: (i["hops"], -i["customers"])),
+        "nodes": nodes,
+        "edges": [{"source": a, "target": b} for a, b in sub.edges],
+        "truncated": len(dist) > max_nodes,
+    }
+
+
+def neighbourhood_examples(scorer: RiskScorer) -> list[dict]:
+    """A few payment IDs worth looking up: inside a ring, in a benign cluster, and a normal one."""
+    df = scored_test_period(scorer)
+    g = build_graph(df)
+    clusters = summarize(g, scorer.review_threshold)
+    ring = next((c for c in clusters if c["verdict"].startswith("likely") and c["fraud_missed_by_model"] > 0), None)
+    benign = next((c for c in clusters if not c["verdict"].startswith("likely")), None)
+    found = {}
+    for nodes in nx.connected_components(g):
+        payments = sorted(n for n in nodes if g.nodes[n]["kind"] == "payment")
+        cid = _cluster_id(payments)
+        if ring and cid == ring["cluster_id"]:
+            missed = [p for p in payments if g.nodes[p]["fraud"] == 1 and g.nodes[p]["risk"] < scorer.review_threshold]
+            found["ring"] = {"label": "Fraud the model missed, inside a ring", "payment_id": (missed or payments)[0][4:]}
+        elif benign and cid == benign["cluster_id"]:
+            found["benign"] = {"label": "Shared family device (benign)", "payment_id": payments[0][4:]}
+    normal = df[(df.is_fraud == 0) & (df.risk_score < scorer.review_threshold)].iloc[0]
+    found["normal"] = {"label": "Ordinary customer", "payment_id": normal.payment_id}
+    return [found[k] for k in ("ring", "benign", "normal") if k in found]

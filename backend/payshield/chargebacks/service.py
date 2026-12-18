@@ -157,6 +157,11 @@ def submit(db: Session, cb: Chargeback, response_text: str) -> Chargeback:
         raise ChargebackError(f"Case is '{cb.status}', not open")
     if "INTERNAL NOTE" in response_text:
         raise ChargebackError("Remove the internal note before sending")
+    approval = get_approval(db, cb)
+    if approval is None:
+        raise ChargebackError("A person must approve the reply before sending")
+    if approval.response_text != response_text:
+        raise ChargebackError("The reply was edited after approval - approve it again")
     cb.response_text = response_text
     cb.status = "submitted"
     cb.submitted_at = datetime.now(timezone.utc)
@@ -200,3 +205,55 @@ def stats(db: Session) -> dict:
         "recovered_amount": by_status.get("won", {}).get("amount", 0.0),
         "win_rate": round(won / (won + lost), 3) if won + lost else None,
     }
+
+
+# ---------------------------------------------------------------------------
+# Human approval of the draft + export of the evidence pack
+# ---------------------------------------------------------------------------
+def get_approval(db: Session, cb: Chargeback):
+    from payshield.chargebacks.models import ChargebackApproval
+    return db.get(ChargebackApproval, cb.id)
+
+
+def approval_info(db: Session, cb: Chargeback) -> dict | None:
+    a = get_approval(db, cb)
+    return None if a is None else {"approved_by": a.approved_by, "approved_at": a.approved_at,
+                                   "response_text": a.response_text}
+
+
+def approve(db: Session, cb: Chargeback, response_text: str, approved_by: str):
+    """A person reads the draft and signs off on this EXACT text (editing it later needs a new approval)."""
+    from payshield.chargebacks.models import ChargebackApproval
+    if cb.status != "open":
+        raise ChargebackError(f"Case is '{cb.status}', not open")
+    if "INTERNAL NOTE" in response_text:
+        raise ChargebackError("Remove the internal note before approving")
+    a = get_approval(db, cb) or ChargebackApproval(chargeback_id=cb.id)
+    a.response_text, a.approved_by = response_text, approved_by.strip()
+    a.approved_at = datetime.now(timezone.utc)
+    db.add(a)
+    db.commit()
+    return a
+
+
+def export_pack(db: Session, cb: Chargeback, payment: Payment) -> bytes:
+    """ZIP for the bank: the approved letter, an evidence summary and every attached file."""
+    import io
+    import zipfile
+    a = get_approval(db, cb)
+    if a is None:
+        raise ChargebackError("A person must approve the reply before it can be exported")
+    assessment = assess(db, cb, payment)
+    summary = [f"Chargeback {cb.id} · payment {payment.id} · ₹{cb.amount:,.2f} · {rules.REASONS[cb.reason]['label']}",
+               f"Approved by {a.approved_by} on {a.approved_at:%d %b %Y %H:%M} UTC", "", "Evidence provided:"]
+    for item in assessment["checklist"]:
+        mark = "[x]" if item["provided"] else "[ ]"
+        summary.append(f"  {mark} {item['label']}" + (" (file attached)" if item["has_file"] else ""))
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("response_letter.txt", a.response_text)
+        z.writestr("evidence_summary.txt", "\n".join(summary))
+        for f in assessment["files"]:
+            if Path(f.storage_path).is_file():
+                z.write(f.storage_path, f"evidence/{f.evidence_item}/{f.filename}")
+    return buffer.getvalue()

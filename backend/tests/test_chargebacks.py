@@ -35,6 +35,7 @@ def test_full_chargeback_lifecycle(client):
     file_id = case["files"][0]["id"]
     assert client.get(f"/api/chargebacks/{cb_id}/files/{file_id}").content.startswith(b"Delivered")
 
+    client.post(f"/api/chargebacks/{cb_id}/approve", json={"response_text": case["draft"], "approved_by": "Analyst"})
     sent = client.post(f"/api/chargebacks/{cb_id}/submit", json={"response_text": case["draft"]})
     assert sent.json()["chargeback"]["status"] == "submitted"
     won = client.post(f"/api/chargebacks/{cb_id}/resolve", json={"outcome": "won"})

@@ -55,3 +55,8 @@ class ResolveIn(BaseModel):
 class SimulateIn(BaseModel):
     count: int = Field(default=15, ge=1, le=200)
     seed: int | None = None
+
+
+class ApproveIn(BaseModel):
+    response_text: str = Field(min_length=20, max_length=20_000)
+    approved_by: str = Field(min_length=2, max_length=60)

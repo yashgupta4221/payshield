@@ -117,6 +117,82 @@ export default function ReturnsRisk() {
           )}
         </Card>
       </div>
+
+      <ReturnsBatch />
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Score many orders at once from a CSV (nothing is saved)
+// ---------------------------------------------------------------------------
+function ReturnsBatch() {
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const upload = async (file) => {
+    if (!file) return;
+    setBusy(true); setError(null);
+    try { setResult(await api.returnsBatch(await file.text())); } catch (e) { setError(e); setResult(null); } finally { setBusy(false); }
+  };
+  const sample = async () => {
+    const { csv } = await api.returnsSample();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "payshield_returns_sample.csv";
+    link.click();
+  };
+
+  return (
+    <Card title="Batch scoring (CSV, up to 2,000 orders)"
+      action={<div className="flex gap-3 text-sm">
+        <button onClick={sample} className="text-brand-700 hover:underline">Sample CSV</button>
+        <label className="cursor-pointer rounded-lg px-3 py-1.5 font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
+          {busy ? "Scoring…" : "Upload CSV"}
+          <input type="file" accept=".csv" className="hidden" onChange={(e) => upload(e.target.files[0])} />
+        </label>
+      </div>}>
+      <p className="text-xs text-slate-500">
+        Needs the 11 order columns shown above. Add an <code>is_abusive_return</code> column (0/1) to also check how much abuse was caught.
+        The sample has 300 fresh orders the model has never seen.
+      </p>
+      <div className="mt-3"><ErrorBox error={error} /></div>
+      {result && (
+        <div className="mt-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {["ALLOW", "INSPECT", "RESTRICT"].map((a) => (
+              <span key={a} className="flex items-center gap-1">
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${ACTION_STYLE[a]}`}>{a}</span> {result.counts[a]}
+              </span>
+            ))}
+            <span className="text-slate-600">· {inr(result.value_flagged)} of orders flagged</span>
+            {result.check && (
+              <span className="text-slate-600">· caught {result.check.abuse_caught} of {result.check.abuse_in_file} abusive returns, {result.check.false_alarms} false alarms</span>
+            )}
+          </div>
+          <div className="max-h-72 overflow-y-auto">
+            <table className="w-full text-sm">
+              <thead><tr className="border-b text-left text-xs uppercase text-slate-500">
+                <th className="py-1">Order</th><th className="py-1">Category</th><th className="py-1 text-right">Value</th>
+                <th className="py-1 text-right">Risk</th><th className="py-1 pl-4">Action</th>{result.check && <th className="py-1">Truth</th>}
+              </tr></thead>
+              <tbody>
+                {[...result.rows].sort((a, b) => b.return_risk - a.return_risk).map((r) => (
+                  <tr key={r.row} className="border-b border-slate-100">
+                    <td className="py-1 font-mono text-xs">{r.order_id}</td>
+                    <td className="py-1">{r.category}</td>
+                    <td className="py-1 text-right tabular-nums">{inr(r.order_value)}</td>
+                    <td className="py-1 text-right tabular-nums">{r.return_risk.toFixed(3)}</td>
+                    <td className="py-1 pl-4"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ${ACTION_STYLE[r.action]}`}>{r.action}</span></td>
+                    {result.check && <td className="py-1 text-xs">{r.is_abusive_return ? "abuse" : "ok"}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }

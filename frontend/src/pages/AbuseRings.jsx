@@ -107,6 +107,8 @@ export default function AbuseRings() {
           <p className="mt-2 h-5 text-xs text-slate-700">{hover}</p>
         </Card>
       </div>
+
+      <PaymentNeighbourhood review={review} block={block} />
     </div>
   );
 }
@@ -131,7 +133,7 @@ function RingGraph({ graph, review, block, onHover }) {
           ? `${n.label} · ${n.customer} · ₹${Math.round(n.amount).toLocaleString("en-IN")} · risk ${n.risk.toFixed(3)}`
           : `${KIND_STYLE[n.kind].label}: ${n.label}`;
         return n.kind === "payment" ? (
-          <circle key={n.id} cx={x} cy={y} r="6" fill={riskColor(n.risk, review, block)} stroke="white" strokeWidth="1.5"
+          <circle key={n.id} cx={x} cy={y} r={n.is_start ? 10 : 6} fill={riskColor(n.risk, review, block)} stroke={n.is_start ? "#0f172a" : "white"} strokeWidth={n.is_start ? 3 : 1.5}
             onMouseEnter={() => onHover(text)} onMouseLeave={() => onHover(null)} />
         ) : (
           <rect key={n.id} x={x - 7} y={y - 7} width="14" height="14" transform={`rotate(45 ${x} ${y})`}
@@ -140,5 +142,100 @@ function RingGraph({ graph, review, block, onHover }) {
         );
       })}
     </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Look up ONE payment and see everything linked to it
+// ---------------------------------------------------------------------------
+function PaymentNeighbourhood({ review, block }) {
+  const [examples, setExamples] = useState([]);
+  const [query, setQuery] = useState("");
+  const [hops, setHops] = useState(2);
+  const [result, setResult] = useState(null);
+  const [hover, setHover] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { api.neighbourhoodExamples().then(setExamples).catch(setError); }, []);
+
+  const lookup = async (id = query, h = hops) => {
+    if (!id.trim()) return;
+    setQuery(id); setBusy(true); setError(null);
+    try { setResult(await api.neighbourhood(id.trim(), h)); } catch (e) { setError(e); setResult(null); } finally { setBusy(false); }
+  };
+
+  const s = result?.summary;
+  return (
+    <Card title="Payment neighbourhood">
+      <p className="mb-3 text-sm text-slate-600">
+        Pick one payment and see its device, card and email, and every other payment that shares them. A payment can look safe on its own
+        and still sit next to a ring.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && lookup()}
+          placeholder="Payment ID, e.g. pay_7_052376" className="w-72 rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-sm" />
+        <select value={hops} onChange={(e) => { setHops(Number(e.target.value)); if (result) lookup(query, Number(e.target.value)); }}
+          className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+          <option value={1}>Direct links only</option>
+          <option value={2}>Up to 2 steps away</option>
+          <option value={3}>Up to 3 steps away</option>
+        </select>
+        <button onClick={() => lookup()} disabled={busy}
+          className="rounded-lg bg-brand-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50">
+          {busy ? "Looking…" : "Show links"}
+        </button>
+        {examples.map((e) => (
+          <button key={e.payment_id} onClick={() => lookup(e.payment_id)}
+            className="rounded-lg bg-white px-3 py-1.5 text-xs text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">{e.label}</button>
+        ))}
+      </div>
+      <div className="mt-3"><ErrorBox error={error} /></div>
+
+      {result && (
+        <div className="mt-4 grid gap-6 xl:grid-cols-5">
+          <div className="space-y-4 xl:col-span-2">
+            <div className="rounded-lg bg-slate-50 p-3 text-sm">
+              <p className="font-mono text-xs text-slate-500">{result.payment.id}</p>
+              <p className="mt-1">
+                {result.payment.customer} · {inr(result.payment.amount)} · own risk <b>{result.payment.risk.toFixed(3)}</b>
+                {result.payment.is_fraud === 1 && <span className="ml-2 rounded-full bg-rose-50 px-2 py-0.5 text-xs text-rose-700">actually fraud</span>}
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Stat label="Linked payments" value={s.linked_payments} hint={inr(s.linked_amount)} />
+              <Stat label="Other accounts" value={s.other_customers} tone={s.other_customers >= 3 ? "red" : "slate"} />
+              <Stat label="Linked high-risk" value={s.linked_high_risk} tone={s.linked_high_risk > 0 ? "red" : "green"}
+                hint={s.max_linked_risk != null ? `max risk ${s.max_linked_risk.toFixed(3)}` : "nothing linked"} />
+              <Stat label="Shared identities" value={s.shared_identities} hint="used by 2+ accounts" />
+            </div>
+            {result.cluster ? (
+              <p className={`rounded-lg px-3 py-2 text-sm ring-1 ${result.cluster.verdict.startsWith("likely")
+                ? "bg-rose-50 text-rose-800 ring-rose-200" : "bg-slate-50 text-slate-700 ring-slate-200"}`}>
+                Part of <span className="font-mono">{result.cluster.cluster_id}</span> ({result.cluster.customers} accounts): <b>{result.cluster.verdict}</b>
+              </p>
+            ) : <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 ring-1 ring-emerald-200">Not part of any cluster of 3+ accounts.</p>}
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+                <tr><th className="py-1">Identity</th><th>Accounts</th><th>Payments</th></tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {result.identities.slice(0, 8).map((i) => (
+                  <tr key={i.kind + i.label}>
+                    <td className="py-1"><span className="text-slate-500">{KIND_STYLE[i.kind].label}</span> <span className="font-mono text-xs">{i.label}</span></td>
+                    <td className={i.customers > 1 ? "font-semibold text-rose-600" : ""}>{i.customers}</td>
+                    <td>{i.payments}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="xl:col-span-3">
+            <RingGraph graph={result} review={review} block={block} onHover={setHover} />
+            <p className="mt-2 h-5 text-xs text-slate-700">{hover || "The large outlined dot is the payment you looked up. Hover any node for details."}</p>
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }

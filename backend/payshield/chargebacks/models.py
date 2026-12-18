@@ -46,3 +46,13 @@ class EvidenceFile(Base):
     size_bytes: Mapped[int] = mapped_column(Integer)
     storage_path: Mapped[str] = mapped_column(String(400))
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ChargebackApproval(Base):
+    """A human signed off on the exact reply text. Kept in its own table so nothing old changes."""
+    __tablename__ = "chargeback_approvals"
+
+    chargeback_id: Mapped[str] = mapped_column(String(32), ForeignKey("chargebacks.id"), primary_key=True)
+    response_text: Mapped[str] = mapped_column(Text)
+    approved_by: Mapped[str] = mapped_column(String(60))
+    approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

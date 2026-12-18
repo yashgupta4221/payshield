@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from payshield.chargebacks import rules, service
 from payshield.chargebacks.models import Chargeback, EvidenceFile
 from payshield.chargebacks.schemas import (
+    ApproveIn,
     ChargebackCreate, ChargebackOut, FileIn, FileOut, ResolveIn, SimulateIn, SubmitIn,
 )
 from payshield.core.database import get_db
@@ -44,7 +45,9 @@ def _detail(db: Session, cb: Chargeback) -> dict:
         "win_chance": assessment["win_chance"],
         "recommendation": assessment["recommendation"],
         "files": [FileOut.model_validate(f).model_dump() for f in assessment["files"]],
-        "draft": cb.response_text or service.draft_response(cb, payment, assessment),
+        "draft": cb.response_text or (service.get_approval(db, cb).response_text if service.get_approval(db, cb) else None)
+                 or service.draft_response(cb, payment, assessment),
+        "approval": service.approval_info(db, cb),
     }
 
 
@@ -116,3 +119,20 @@ def accept(cb_id: str, db: Session = Depends(get_db)):
 @router.post("/{cb_id}/resolve")
 def resolve(cb_id: str, body: ResolveIn, db: Session = Depends(get_db)):
     return _detail(db, _guard(service.resolve, db, _case(db, cb_id), body.outcome))
+
+
+@router.post("/{cb_id}/approve")
+def approve(cb_id: str, body: ApproveIn, db: Session = Depends(get_db)):
+    """A human signs off on the exact reply text. Required before export and before sending."""
+    _guard(service.approve, db, _case(db, cb_id), body.response_text, body.approved_by)
+    return _detail(db, _case(db, cb_id))
+
+
+@router.get("/{cb_id}/export")
+def export(cb_id: str, db: Session = Depends(get_db)):
+    """Download the approved evidence pack (ZIP) to send to the bank."""
+    from fastapi.responses import Response
+    cb = _case(db, cb_id)
+    data = _guard(service.export_pack, db, cb, db.get(Payment, cb.payment_id))
+    return Response(data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{cb_id}_evidence_pack.zip"'})

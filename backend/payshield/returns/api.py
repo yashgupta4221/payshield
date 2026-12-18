@@ -41,3 +41,23 @@ def model(scorer: ReturnsScorer = Depends(returns_scorer_dependency)):
     m = scorer.metadata
     return {k: m[k] for k in ("model", "trained_at", "data", "validation", "test", "thresholds",
                               "test_cost", "test_cost_allow_all", "assumptions")}
+
+
+class ReturnsBatchIn(BaseModel):
+    csv: str = Field(max_length=2_000_000)
+
+
+@router.post("/score-batch")
+def score_batch(body: ReturnsBatchIn, scorer: ReturnsScorer = Depends(returns_scorer_dependency)):
+    """Score a CSV of up to 2,000 orders. Add an is_abusive_return column to also check the results."""
+    from payshield.returns.batch import score_batch as run
+    try:
+        return run(scorer, body.csv)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/sample-csv")
+def sample_csv():
+    from payshield.returns.batch import sample_csv as make
+    return {"csv": make()}

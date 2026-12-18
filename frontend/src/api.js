@@ -31,4 +31,12 @@ export const api = {
   pulseSample: () => request("/pulse/sample-csv"),
   rings: () => request("/rings"),
   ringGraph: (id) => request(`/rings/${id}`),
+  chargebacks: (status) => request(`/chargebacks${status ? `?status=${status}` : ""}`),
+  chargeback: (id) => request(`/chargebacks/${id}`),
+  simulateChargebacks: (count) => post("/chargebacks/simulate", { count }),
+  updateEvidence: (id, values) => request(`/chargebacks/${id}/evidence`, { method: "PATCH", body: JSON.stringify(values) }),
+  uploadEvidence: (id, body) => post(`/chargebacks/${id}/files`, body),
+  submitChargeback: (id, response_text) => post(`/chargebacks/${id}/submit`, { response_text }),
+  acceptChargeback: (id) => post(`/chargebacks/${id}/accept`, {}),
+  resolveChargeback: (id, outcome) => post(`/chargebacks/${id}/resolve`, { outcome }),
 };

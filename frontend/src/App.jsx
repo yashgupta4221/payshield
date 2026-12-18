@@ -2,6 +2,8 @@ import { NavLink, Route, Routes } from "react-router-dom";
 import CostLab from "./pages/CostLab.jsx";
 import FraudPulse from "./pages/FraudPulse.jsx";
 import AbuseRings from "./pages/AbuseRings.jsx";
+import Chargebacks from "./pages/Chargebacks.jsx";
+import ChargebackDetail from "./pages/ChargebackDetail.jsx";
 import Overview from "./pages/Overview.jsx";
 import PaymentDetail from "./pages/PaymentDetail.jsx";
 import Payments from "./pages/Payments.jsx";
@@ -16,6 +18,7 @@ const NAV = [
   { to: "/cost-lab", label: "Cost Lab" },
   { to: "/fraud-pulse", label: "Fraud Pulse" },
   { to: "/abuse-rings", label: "Abuse Rings" },
+  { to: "/chargebacks", label: "Chargebacks" },
 ];
 
 export default function App() {
@@ -52,6 +55,8 @@ export default function App() {
           <Route path="/cost-lab" element={<CostLab />} />
           <Route path="/fraud-pulse" element={<FraudPulse />} />
           <Route path="/abuse-rings" element={<AbuseRings />} />
+          <Route path="/chargebacks" element={<Chargebacks />} />
+          <Route path="/chargebacks/:id" element={<ChargebackDetail />} />
         </Routes>
       </main>
     </div>

@@ -11,6 +11,8 @@ from payshield.risk.rings_api import router as rings_router
 from payshield.risk.pulse_api import router as pulse_router
 from payshield.payments import models as payment_models  # noqa: F401  (registers the table)
 from payshield.payments.api import router as payments_router
+from payshield.chargebacks import models as chargeback_models  # noqa: F401  (registers the tables)
+from payshield.chargebacks.api import router as chargebacks_router
 
 settings = get_settings()
 
@@ -50,3 +52,4 @@ app.include_router(risk_router)
 app.include_router(payments_router)
 app.include_router(pulse_router)
 app.include_router(rings_router)
+app.include_router(chargebacks_router)

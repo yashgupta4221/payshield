@@ -26,7 +26,7 @@ export default function App() {
     <div className="flex min-h-screen">
       <aside className="w-56 shrink-0 border-r border-slate-200 bg-white">
         <div className="flex items-center gap-2 px-5 py-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">P</div>
+          <img src="/payshield-mark.png" alt="PayShield logo" className="h-10 w-10 rounded-lg shadow-sm" />
           <div>
             <p className="font-semibold text-slate-900">PayShield</p>
             <p className="text-xs text-slate-500">Fraud + Recovery</p>

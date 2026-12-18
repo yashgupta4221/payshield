@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../api.js";
+import { Card, DecisionBadge, ErrorBox, Loading, StatusBadge, inr } from "../components/ui.jsx";
+
+const FILTERS = [
+  { label: "All", value: "" },
+  { label: "Approved", value: "approved" },
+  { label: "In review", value: "in_review" },
+  { label: "Blocked", value: "blocked" },
+];
+const PAGE = 25;
+
+export default function Payments() {
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(0);
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const params = { limit: PAGE, offset: page * PAGE };
+    if (status) params.status = status;
+    setRows(null);
+    api.payments(params).then(setRows).catch(setError);
+  }, [status, page]);
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-2xl font-semibold text-slate-900">Payments</h1>
+        <p className="text-sm text-slate-500">Newest first. Click a payment to see why it was approved, reviewed or blocked.</p>
+      </header>
+
+      <div className="flex gap-2">
+        {FILTERS.map((f) => (
+          <button key={f.value} onClick={() => { setStatus(f.value); setPage(0); }}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+              status === f.value ? "bg-indigo-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <ErrorBox error={error} />
+
+      <Card>
+        {!rows ? <Loading /> : rows.length === 0 ? (
+          <p className="py-10 text-center text-sm text-slate-500">No payments yet. Go to Overview and simulate some.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <th className="py-2 pr-4">Payment</th>
+                  <th className="py-2 pr-4">Customer</th>
+                  <th className="py-2 pr-4 text-right">Amount</th>
+                  <th className="py-2 pr-4">Method</th>
+                  <th className="py-2 pr-4 text-right">Risk</th>
+                  <th className="py-2 pr-4">Decision</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2">Top reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((p) => (
+                  <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50">
+                    <td className="py-2 pr-4 font-mono text-xs">
+                      <Link to={`/payments/${p.id}`} className="text-indigo-600 hover:underline">{p.id}</Link>
+                    </td>
+                    <td className="py-2 pr-4 text-slate-600">{p.customer_id}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{inr(p.amount)}</td>
+                    <td className="py-2 pr-4 text-slate-600">{p.payment_method.replace("_", " ")}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{p.risk_score.toFixed(3)}</td>
+                    <td className="py-2 pr-4"><DecisionBadge decision={p.decision} /></td>
+                    <td className="py-2 pr-4"><StatusBadge status={p.status} /></td>
+                    <td className="py-2 text-slate-600">{p.top_reasons[0]?.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="mt-4 flex justify-between">
+          <button disabled={page === 0} onClick={() => setPage(page - 1)}
+            className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-slate-200 disabled:opacity-40">← Newer</button>
+          <span className="text-sm text-slate-500">Page {page + 1}</span>
+          <button disabled={!rows || rows.length < PAGE} onClick={() => setPage(page + 1)}
+            className="rounded-lg px-3 py-1.5 text-sm ring-1 ring-slate-200 disabled:opacity-40">Older →</button>
+        </div>
+      </Card>
+    </div>
+  );
+}

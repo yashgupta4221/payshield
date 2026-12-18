@@ -39,4 +39,7 @@ export const api = {
   submitChargeback: (id, response_text) => post(`/chargebacks/${id}/submit`, { response_text }),
   acceptChargeback: (id) => post(`/chargebacks/${id}/accept`, {}),
   resolveChargeback: (id, outcome) => post(`/chargebacks/${id}/resolve`, { outcome }),
+  insights: () => request("/risk/insights"),
+  scoreBatch: (csv) => post("/risk/score-batch", { csv }),
+  optimalThresholds: (params) => request(`/risk/optimal-thresholds?${new URLSearchParams(params)}`),
 };

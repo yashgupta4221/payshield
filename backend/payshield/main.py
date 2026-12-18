@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from payshield.core.config import get_settings
 from payshield.core.database import database_is_up
 from payshield.risk.api import router as risk_router
+from payshield.ieee.api import router as ieee_router
 from payshield.risk.evidence_api import router as evidence_router
 from payshield.risk.insights_api import router as insights_router
 from payshield.returns.api import router as returns_router
@@ -59,3 +60,4 @@ app.include_router(chargebacks_router)
 app.include_router(returns_router)
 app.include_router(insights_router)
 app.include_router(evidence_router)
+app.include_router(ieee_router)

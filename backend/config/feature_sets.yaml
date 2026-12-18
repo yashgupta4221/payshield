@@ -14,3 +14,20 @@ returns:
     numeric: [order_value, items_in_order, same_item_sizes, past_orders_90d, past_return_rate_90d,
               account_age_days, discount_pct, is_sale_event]
     categorical: [category, payment_type, pincode_risk]
+
+# Real IEEE-CIS data. C* and D* columns are masked by Vesta (counts / time deltas):
+# we use them, but never pretend to know what each one means.
+ieee:
+  core:
+    numeric: [TransactionAmt]
+    categorical: [ProductCD, card4, card6, P_emaildomain]
+  core_counts:                     # the set MerchantShield selected
+    numeric: [TransactionAmt, C1, C2, C3, C4, C5, D1, D2, D3]
+    categorical: [ProductCD, card4, card6, P_emaildomain]
+  core_counts_identity:
+    numeric: [TransactionAmt, C1, C2, C3, C4, C5, D1, D2, D3, identity_available]
+    categorical: [ProductCD, card4, card6, P_emaildomain, R_emaildomain, DeviceType, DeviceInfo]
+  expanded:
+    numeric: [TransactionAmt, card1, card2, addr1, dist1, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14,
+              D1, D2, D3, D4, D10, D15, identity_available]
+    categorical: [ProductCD, card4, card6, P_emaildomain, R_emaildomain, M4, M6, DeviceType, DeviceInfo]

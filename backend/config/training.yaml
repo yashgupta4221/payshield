@@ -15,3 +15,21 @@ returns_model:
   baseline: {max_iter: 2000, class_weight: balanced}
   catboost: {iterations: 500, learning_rate: 0.05, depth: 5, seed: 11}
   thresholds: {step: 0.025, max_inspect_rate: 0.10}
+
+# Real-data track (make ieee-all). Every experiment is judged on VALIDATION only.
+ieee:
+  data: {amount_to_inr: 83}                 # TransactionAmt is in USD; costs are computed in INR
+  split: {train: 0.70, validation: 0.15}    # the newest 15% is the held-out test, used ONCE
+  catboost: {iterations: 400, learning_rate: 0.08, depth: 6, seed: 7, threads: -1}
+  thresholds: {max_review_rate: 0.05}
+  experiments:
+    - {id: lr-core-balanced, model: logistic_regression, feature_set: core, class_weight: balanced, max_iter: 1000}
+    - {id: lr-counts-balanced-200it, model: logistic_regression, feature_set: core_counts, class_weight: balanced, max_iter: 200,
+       notes: "Default iteration limit."}
+    - {id: lr-counts-balanced-2000it, model: logistic_regression, feature_set: core_counts, class_weight: balanced, max_iter: 2000,
+       notes: "Same as above with a higher iteration limit."}
+    - {id: cb-core, model: catboost, feature_set: core}
+    - {id: cb-counts, model: catboost, feature_set: core_counts}
+    - {id: cb-counts-sqrtbalanced, model: catboost, feature_set: core_counts, class_weight: SqrtBalanced}
+    - {id: cb-counts-identity, model: catboost, feature_set: core_counts_identity}
+    - {id: cb-expanded, model: catboost, feature_set: expanded}

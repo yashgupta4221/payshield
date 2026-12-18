@@ -12,3 +12,4 @@ catboost==1.2.8
 pyyaml==6.0.2
 networkx==3.4.2
 alembic==1.14.0
+pyarrow==18.1.0

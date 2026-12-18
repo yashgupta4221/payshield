@@ -50,3 +50,22 @@ benchmark:       ## time 200 predictions (p50 / p95 latency)
 	curl -s -X POST "localhost:8000/api/evidence/benchmark?runs=200" && echo
 shell:           ## open a shell inside the API container
 	$(API) bash
+
+# ---- Real data track (IEEE-CIS). Raw CSVs go in backend/data/raw/ieee-cis/
+.PHONY: ieee-check ieee-prepare ieee-eda ieee-experiments ieee-thresholds ieee-evaluate ieee-analysis ieee-all
+ieee-check:       ## real data: check the raw Kaggle files
+	$(API) python scripts/ieee_pipeline.py check
+ieee-prepare:     ## real data: CSV -> parquet, 70/15/15 time split
+	$(API) python scripts/ieee_pipeline.py prepare
+ieee-eda:         ## real data: EDA + time-split report
+	$(API) python scripts/ieee_pipeline.py eda
+ieee-experiments: ## real data: every LR / CatBoost experiment (several minutes)
+	$(API) python scripts/ieee_pipeline.py experiments
+ieee-thresholds:  ## real data: cheapest thresholds on validation
+	$(API) python scripts/ieee_pipeline.py thresholds
+ieee-evaluate:    ## real data: the ONE held-out test run (refuses a second time)
+	$(API) python scripts/ieee_pipeline.py evaluate
+ieee-analysis:    ## real data: what didn't work
+	$(API) python scripts/ieee_pipeline.py analysis
+ieee-all:         ## real data: everything EXCEPT the held-out test
+	$(API) python scripts/ieee_pipeline.py all

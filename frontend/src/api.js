@@ -55,4 +55,7 @@ export const api = {
   approveChargeback: (id, response_text, approved_by) => post(`/chargebacks/${id}/approve`, { response_text, approved_by }),
   returnsBatch: (csv) => post("/returns/score-batch", { csv }),
   returnsSample: () => request("/returns/sample-csv"),
+  ieeeStatus: () => request("/ieee/status"),
+  ieeeReport: (name) => request(`/ieee/reports/${name}`),
+  ieeeTransactions: (params) => request(`/ieee/transactions?${new URLSearchParams(params)}`),
 };

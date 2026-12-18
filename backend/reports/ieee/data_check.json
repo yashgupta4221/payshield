@@ -1,0 +1,68 @@
+{
+  "created_at": "2026-12-18T20:10:31+00:00",
+  "passed": true,
+  "rows": 590540,
+  "fraud_rate": 0.035,
+  "checks": [
+    {
+      "check": "transaction file present",
+      "passed": true,
+      "detail": "data/raw/ieee-cis/train_transaction.csv"
+    },
+    {
+      "check": "identity file present",
+      "passed": true,
+      "detail": "data/raw/ieee-cis/train_identity.csv"
+    },
+    {
+      "check": "required columns present",
+      "passed": true,
+      "detail": "394 columns in file"
+    },
+    {
+      "check": "row count",
+      "passed": true,
+      "detail": "590,540 transactions"
+    },
+    {
+      "check": "TransactionID is unique",
+      "passed": true,
+      "detail": "0 duplicates"
+    },
+    {
+      "check": "isFraud is only 0 or 1",
+      "passed": true,
+      "detail": "values: [0, 1]"
+    },
+    {
+      "check": "fraud rate is plausible (0.5% - 20%)",
+      "passed": true,
+      "detail": "3.50%"
+    },
+    {
+      "check": "no missing time or amount",
+      "passed": true,
+      "detail": "0 missing values"
+    },
+    {
+      "check": "amounts are positive",
+      "passed": true,
+      "detail": "min 0.25, max 31,937.39"
+    },
+    {
+      "check": "time span is long enough to split by time",
+      "passed": true,
+      "detail": "182 days"
+    },
+    {
+      "check": "every identity row matches a transaction",
+      "passed": true,
+      "detail": "0 unmatched"
+    },
+    {
+      "check": "identity coverage",
+      "passed": true,
+      "detail": "24.4% of transactions have identity data"
+    }
+  ]
+}

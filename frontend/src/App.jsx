@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import {
   Activity, Calculator, ClipboardCheck, CreditCard, LayoutDashboard, Menu, Network,
-  FlaskConical, PackageX, Scale, ScanSearch, X,
+  Database, FlaskConical, ListChecks, PackageX, Scale, ScanSearch, X,
 } from "lucide-react";
 import { api } from "./api.js";
 import AbuseRings from "./pages/AbuseRings.jsx";
@@ -13,6 +13,8 @@ import FraudPulse from "./pages/FraudPulse.jsx";
 import ModelEvidence from "./pages/ModelEvidence.jsx";
 import Overview from "./pages/Overview.jsx";
 import PaymentDetail from "./pages/PaymentDetail.jsx";
+import RealData from "./pages/RealData.jsx";
+import Transactions from "./pages/Transactions.jsx";
 import Payments from "./pages/Payments.jsx";
 import ReturnsRisk from "./pages/ReturnsRisk.jsx";
 import ReviewQueue from "./pages/ReviewQueue.jsx";
@@ -27,6 +29,10 @@ const NAV = [
     { to: "/review-queue", label: "Review Queue", icon: ClipboardCheck },
     { to: "/cost-lab", label: "Cost Lab", icon: Calculator },
     { to: "/model-evidence", label: "Model Evidence", icon: FlaskConical },
+  ] },
+  { group: "Real data", items: [
+    { to: "/real-data", label: "IEEE-CIS Evidence", icon: Database },
+    { to: "/transactions", label: "Transactions", icon: ListChecks },
   ] },
   { group: "Monitoring", items: [
     { to: "/fraud-pulse", label: "Fraud Pulse", icon: Activity },
@@ -144,6 +150,8 @@ export default function App() {
             <Route path="/risk-check" element={<RiskCheck />} />
             <Route path="/review-queue" element={<ReviewQueue />} />
             <Route path="/model-evidence" element={<ModelEvidence />} />
+            <Route path="/real-data" element={<RealData />} />
+            <Route path="/transactions" element={<Transactions />} />
             <Route path="/cost-lab" element={<CostLab />} />
             <Route path="/fraud-pulse" element={<FraudPulse />} />
             <Route path="/abuse-rings" element={<AbuseRings />} />

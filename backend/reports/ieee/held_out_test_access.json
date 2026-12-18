@@ -1,0 +1,13 @@
+{
+  "status": "complete",
+  "experiment_id": "cb-expanded",
+  "model_sha256": "bb0bf7054e438053e1487311a409478fd895e08b02a9d228e62de9de998dfbe5",
+  "review_threshold": 0.075,
+  "block_threshold": 0.475,
+  "selection_split": "validation",
+  "held_out_test_path": "data/processed/ieee-cis/test.parquet",
+  "model_retrained_for_test": false,
+  "started_at": "2026-12-18T20:18:24+00:00",
+  "updated_at": "2026-12-18T20:18:25+00:00",
+  "test_rows": 88581
+}

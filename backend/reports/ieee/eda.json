@@ -1,0 +1,403 @@
+{
+  "created_at": "2026-12-18T20:10:45+00:00",
+  "split": "train",
+  "rows": 413378,
+  "fraud": 14538,
+  "fraud_rate": 0.0352,
+  "days": 119,
+  "amount": {
+    "fraud": {
+      "p25": 34.75,
+      "median": 75.0,
+      "p75": 171.0,
+      "p99": 994.0
+    },
+    "legit": {
+      "p25": 43.95,
+      "median": 68.95,
+      "p75": 125.0,
+      "p99": 1104.0
+    }
+  },
+  "fraud_rate_by_week": [
+    {
+      "week": 0,
+      "rows": 23810,
+      "fraud_rate": 0.0281
+    },
+    {
+      "week": 1,
+      "rows": 27803,
+      "fraud_rate": 0.0261
+    },
+    {
+      "week": 2,
+      "rows": 34470,
+      "fraud_rate": 0.0255
+    },
+    {
+      "week": 3,
+      "rows": 37251,
+      "fraud_rate": 0.0185
+    },
+    {
+      "week": 4,
+      "rows": 24041,
+      "fraud_rate": 0.0382
+    },
+    {
+      "week": 5,
+      "rows": 21868,
+      "fraud_rate": 0.0383
+    },
+    {
+      "week": 6,
+      "rows": 20392,
+      "fraud_rate": 0.0386
+    },
+    {
+      "week": 7,
+      "rows": 20025,
+      "fraud_rate": 0.0412
+    },
+    {
+      "week": 8,
+      "rows": 20246,
+      "fraud_rate": 0.0455
+    },
+    {
+      "week": 9,
+      "rows": 23596,
+      "fraud_rate": 0.043
+    },
+    {
+      "week": 10,
+      "rows": 20860,
+      "fraud_rate": 0.0431
+    },
+    {
+      "week": 11,
+      "rows": 19831,
+      "fraud_rate": 0.0345
+    },
+    {
+      "week": 12,
+      "rows": 21734,
+      "fraud_rate": 0.039
+    },
+    {
+      "week": 13,
+      "rows": 27770,
+      "fraud_rate": 0.0337
+    },
+    {
+      "week": 14,
+      "rows": 21901,
+      "fraud_rate": 0.0326
+    },
+    {
+      "week": 15,
+      "rows": 20700,
+      "fraud_rate": 0.0415
+    },
+    {
+      "week": 16,
+      "rows": 21003,
+      "fraud_rate": 0.0506
+    },
+    {
+      "week": 17,
+      "rows": 6077,
+      "fraud_rate": 0.0434
+    }
+  ],
+  "by_category": {
+    "ProductCD": [
+      {
+        "value": "W",
+        "rows": 297911,
+        "fraud_rate": 0.0208
+      },
+      {
+        "value": "C",
+        "rows": 50006,
+        "fraud_rate": 0.1117
+      },
+      {
+        "value": "R",
+        "rows": 30144,
+        "fraud_rate": 0.035
+      },
+      {
+        "value": "H",
+        "rows": 28112,
+        "fraud_rate": 0.0452
+      },
+      {
+        "value": "S",
+        "rows": 7205,
+        "fraud_rate": 0.0604
+      }
+    ],
+    "card4": [
+      {
+        "value": "visa",
+        "rows": 270078,
+        "fraud_rate": 0.0346
+      },
+      {
+        "value": "mastercard",
+        "rows": 130967,
+        "fraud_rate": 0.0356
+      },
+      {
+        "value": "american express",
+        "rows": 6741,
+        "fraud_rate": 0.028
+      },
+      {
+        "value": "discover",
+        "rows": 4763,
+        "fraud_rate": 0.0657
+      },
+      {
+        "value": "missing",
+        "rows": 829,
+        "fraud_rate": 0.0314
+      }
+    ],
+    "card6": [
+      {
+        "value": "debit",
+        "rows": 303147,
+        "fraud_rate": 0.0241
+      },
+      {
+        "value": "credit",
+        "rows": 109361,
+        "fraud_rate": 0.0659
+      },
+      {
+        "value": "missing",
+        "rows": 826,
+        "fraud_rate": 0.0291
+      },
+      {
+        "value": "debit or credit",
+        "rows": 29,
+        "fraud_rate": 0.0
+      },
+      {
+        "value": "charge card",
+        "rows": 15,
+        "fraud_rate": 0.0
+      }
+    ],
+    "P_emaildomain": [
+      {
+        "value": "gmail.com",
+        "rows": 159214,
+        "fraud_rate": 0.044
+      },
+      {
+        "value": "yahoo.com",
+        "rows": 70404,
+        "fraud_rate": 0.0236
+      },
+      {
+        "value": "missing",
+        "rows": 64296,
+        "fraud_rate": 0.03
+      },
+      {
+        "value": "hotmail.com",
+        "rows": 32817,
+        "fraud_rate": 0.0534
+      },
+      {
+        "value": "anonymous.com",
+        "rows": 26745,
+        "fraud_rate": 0.0236
+      },
+      {
+        "value": "aol.com",
+        "rows": 19798,
+        "fraud_rate": 0.0211
+      },
+      {
+        "value": "comcast.net",
+        "rows": 5736,
+        "fraud_rate": 0.0206
+      },
+      {
+        "value": "icloud.com",
+        "rows": 4319,
+        "fraud_rate": 0.031
+      }
+    ],
+    "DeviceType": [
+      {
+        "value": "missing",
+        "rows": 305981,
+        "fraud_rate": 0.0214
+      },
+      {
+        "value": "desktop",
+        "rows": 65963,
+        "fraud_rate": 0.0593
+      },
+      {
+        "value": "mobile",
+        "rows": 41434,
+        "fraud_rate": 0.0986
+      }
+    ]
+  },
+  "missing_share": [
+    {
+      "column": "DeviceInfo",
+      "missing": 0.779
+    },
+    {
+      "column": "R_emaildomain",
+      "missing": 0.7507
+    },
+    {
+      "column": "DeviceType",
+      "missing": 0.7402
+    },
+    {
+      "column": "dist1",
+      "missing": 0.6187
+    },
+    {
+      "column": "D2",
+      "missing": 0.4991
+    },
+    {
+      "column": "M4",
+      "missing": 0.4842
+    },
+    {
+      "column": "D3",
+      "missing": 0.4711
+    },
+    {
+      "column": "M6",
+      "missing": 0.3112
+    },
+    {
+      "column": "D4",
+      "missing": 0.2956
+    },
+    {
+      "column": "D15",
+      "missing": 0.1653
+    },
+    {
+      "column": "P_emaildomain",
+      "missing": 0.1555
+    },
+    {
+      "column": "D10",
+      "missing": 0.148
+    },
+    {
+      "column": "addr1",
+      "missing": 0.115
+    },
+    {
+      "column": "card2",
+      "missing": 0.0158
+    },
+    {
+      "column": "card4",
+      "missing": 0.002
+    },
+    {
+      "column": "card6",
+      "missing": 0.002
+    },
+    {
+      "column": "D1",
+      "missing": 0.0007
+    },
+    {
+      "column": "C14",
+      "missing": 0.0
+    },
+    {
+      "column": "TransactionAmt",
+      "missing": 0.0
+    },
+    {
+      "column": "C12",
+      "missing": 0.0
+    },
+    {
+      "column": "C13",
+      "missing": 0.0
+    },
+    {
+      "column": "C8",
+      "missing": 0.0
+    },
+    {
+      "column": "C11",
+      "missing": 0.0
+    },
+    {
+      "column": "C10",
+      "missing": 0.0
+    },
+    {
+      "column": "C9",
+      "missing": 0.0
+    },
+    {
+      "column": "ProductCD",
+      "missing": 0.0
+    },
+    {
+      "column": "C7",
+      "missing": 0.0
+    },
+    {
+      "column": "C6",
+      "missing": 0.0
+    },
+    {
+      "column": "C5",
+      "missing": 0.0
+    },
+    {
+      "column": "C4",
+      "missing": 0.0
+    },
+    {
+      "column": "C3",
+      "missing": 0.0
+    },
+    {
+      "column": "C2",
+      "missing": 0.0
+    },
+    {
+      "column": "C1",
+      "missing": 0.0
+    },
+    {
+      "column": "card1",
+      "missing": 0.0
+    },
+    {
+      "column": "identity_available",
+      "missing": 0.0
+    }
+  ],
+  "identity_available_rate": 0.2659,
+  "notes": [
+    "Fraud is rare, so accuracy is useless (predicting 'never fraud' is ~96.5% accurate). Use PR-AUC.",
+    "Columns like C1-C14 and D1-D15 are masked by Vesta: we use them but never invent business meanings."
+  ]
+}

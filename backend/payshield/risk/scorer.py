@@ -38,6 +38,7 @@ class ModelNotReady(RuntimeError):
 class RiskScorer:
     def __init__(self, artifacts_dir: str | Path, rules_path: str | Path):
         artifacts = Path(artifacts_dir)
+        self.artifacts_dir = artifacts
         meta_path = artifacts / "model_metadata.json"
         if not (artifacts / "model.cbm").is_file() or not meta_path.is_file():
             raise ModelNotReady("Model not trained. Run scripts/train_model.py then scripts/choose_thresholds.py")

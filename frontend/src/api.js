@@ -12,11 +12,18 @@ async function request(path, options = {}) {
   return body;
 }
 
+const post = (path, data) => request(path, { method: "POST", body: JSON.stringify(data) });
+
 export const api = {
   health: () => request("/health"),
   model: () => request("/risk/model"),
   stats: () => request("/payments/stats"),
   payments: (params = {}) => request(`/payments?${new URLSearchParams(params)}`),
   payment: (id) => request(`/payments/${id}`),
-  simulate: (count) => request("/simulate", { method: "POST", body: JSON.stringify({ count }) }),
+  simulate: (count) => post("/simulate", { count }),
+  score: (payment) => post("/risk/score", payment),
+  createPayment: (payment) => post("/payments", payment),
+  reviewQueue: () => request("/reviews/queue?limit=100"),
+  review: (id, action, analyst, note) => post(`/payments/${id}/review`, { action, analyst, note }),
+  costLab: (params) => request(`/risk/cost-lab?${new URLSearchParams(params)}`),
 };

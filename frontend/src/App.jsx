@@ -1,11 +1,17 @@
 import { NavLink, Route, Routes } from "react-router-dom";
+import CostLab from "./pages/CostLab.jsx";
 import Overview from "./pages/Overview.jsx";
-import Payments from "./pages/Payments.jsx";
 import PaymentDetail from "./pages/PaymentDetail.jsx";
+import Payments from "./pages/Payments.jsx";
+import ReviewQueue from "./pages/ReviewQueue.jsx";
+import RiskCheck from "./pages/RiskCheck.jsx";
 
 const NAV = [
   { to: "/", label: "Overview" },
   { to: "/payments", label: "Payments" },
+  { to: "/risk-check", label: "Risk Check" },
+  { to: "/review-queue", label: "Review Queue" },
+  { to: "/cost-lab", label: "Cost Lab" },
 ];
 
 export default function App() {
@@ -19,6 +25,7 @@ export default function App() {
             <p className="text-xs text-slate-500">Fraud + Recovery</p>
           </div>
         </div>
+        <p className="px-6 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fraud</p>
         <nav className="space-y-1 px-3">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === "/"}
@@ -36,6 +43,9 @@ export default function App() {
           <Route path="/" element={<Overview />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/payments/:id" element={<PaymentDetail />} />
+          <Route path="/risk-check" element={<RiskCheck />} />
+          <Route path="/review-queue" element={<ReviewQueue />} />
+          <Route path="/cost-lab" element={<CostLab />} />
         </Routes>
       </main>
     </div>

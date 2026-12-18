@@ -14,20 +14,16 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import precision_recall_curve
 
+from payshield.core.config_files import load
 from payshield.risk.cost import CostAssumptions, cost_breakdown, decide, search_thresholds
 from payshield.risk.scorer import RiskScorer
 from payshield.risk.synthetic import FEATURES, generate_payments, split_by_time
 
 # Three typical merchants. Same model, very different economics.
 SCENARIOS = {
-    "A": {"name": "Low-margin merchant (groceries, electronics)",
-          "assumptions": CostAssumptions(margin_rate=0.08, chargeback_fee=500, review_cost=200,
-                                         review_catch_rate=0.85, review_dropout_rate=0.08)},
-    "B": {"name": "Moderate merchant (fashion, general retail)",
-          "assumptions": CostAssumptions()},
-    "C": {"name": "High-margin merchant (software, digital goods)",
-          "assumptions": CostAssumptions(margin_rate=0.60, chargeback_fee=700, review_cost=120,
-                                         review_catch_rate=0.92, review_dropout_rate=0.03)},
+    key: {"name": s["name"],
+          "assumptions": CostAssumptions(**{k: float(v) for k, v in s.items() if k != "name"})}
+    for key, s in load("merchant_scenarios").items()
 }
 
 SEGMENTS = {

@@ -6,6 +6,8 @@ test once. The actions are different though:
     ALLOW    - normal free return
     INSPECT  - refund only after the returned item is checked at the warehouse
     RESTRICT - prepaid only / no free return for this order
+
+Settings come from config/training.yaml, costs from config/cost_assumptions.yaml.
 """
 from __future__ import annotations
 
@@ -20,17 +22,23 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from payshield.returns.synthetic import CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES, generate_orders
+from payshield.core.config_files import feature_set, load
+from payshield.returns.synthetic import generate_orders
 from payshield.risk.synthetic import split_by_time
 from payshield.risk.train import evaluate
 
 OUT = Path("artifacts/returns")
 
-# What each outcome costs (INR, illustrative assumptions)
-ABUSE_LOSS_RATE = 0.30     # an abusive return loses ~30% of the order value (used item, 2-way shipping)
-INSPECT_COST = 60.0        # warehouse check per inspected return
-INSPECT_CATCH = 0.80       # inspection stops 80% of abusive refunds
-RESTRICT_LOST_MARGIN = 0.12  # an honest customer restricted may cancel: ~12% of value in lost margin
+# What each outcome costs (INR, illustrative assumptions from config/cost_assumptions.yaml)
+_COSTS = load("cost_assumptions")["returns"]
+ABUSE_LOSS_RATE = _COSTS["abuse_loss_rate"]
+INSPECT_COST = float(_COSTS["inspect_cost"])
+INSPECT_CATCH = _COSTS["inspect_catch"]
+RESTRICT_LOST_MARGIN = _COSTS["restrict_lost_margin"]
+
+
+def settings() -> dict:
+    return load("training")["returns_model"]
 
 
 def return_cost(labels: np.ndarray, values: np.ndarray, scores: np.ndarray, inspect_t: float, restrict_t: float) -> dict:
@@ -53,8 +61,10 @@ def return_cost(labels: np.ndarray, values: np.ndarray, scores: np.ndarray, insp
     }
 
 
-def choose_thresholds(labels, values, scores, max_inspect_rate: float = 0.10) -> dict:
-    grid = np.round(np.arange(0.025, 1.0, 0.025), 3)
+def choose_thresholds(labels, values, scores, max_inspect_rate: float | None = None) -> dict:
+    cfg = settings()["thresholds"]
+    max_inspect_rate = cfg["max_inspect_rate"] if max_inspect_rate is None else max_inspect_rate
+    grid = np.round(np.arange(cfg["step"], 1.0, cfg["step"]), 3)
     best = None
     for i_t in grid:
         for r_t in grid[grid > i_t]:
@@ -66,26 +76,35 @@ def choose_thresholds(labels, values, scores, max_inspect_rate: float = 0.10) ->
     return best
 
 
-def train_returns(n: int = 40_000, seed: int = 11, iterations: int = 500, out_dir: Path = OUT) -> dict:
+def train_returns(n: int | None = None, seed: int | None = None, iterations: int | None = None,
+                  out_dir: Path = OUT) -> dict:
+    cfg = settings()
+    n = n or cfg["data"]["orders"]
+    seed = cfg["data"]["seed"] if seed is None else seed
+    numeric, categorical = feature_set("returns", cfg["feature_set"])
+    features = numeric + categorical
+
     df = generate_orders(n=n, seed=seed)
-    train, val, test = split_by_time(df)
+    train, val, test = split_by_time(df, cfg["split"]["train"], cfg["split"]["validation"])
     y = "is_abusive_return"
 
     baseline = Pipeline([
-        ("prep", ColumnTransformer([("num", StandardScaler(), NUMERIC_FEATURES),
-                                    ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL_FEATURES)])),
-        ("logreg", LogisticRegression(max_iter=2000, class_weight="balanced")),
-    ]).fit(train[FEATURES], train[y])
-    model = CatBoostClassifier(iterations=iterations, learning_rate=0.05, depth=5, cat_features=CATEGORICAL_FEATURES,
-                               random_seed=seed, verbose=False, allow_writing_files=False).fit(train[FEATURES], train[y])
+        ("prep", ColumnTransformer([("num", StandardScaler(), numeric),
+                                    ("cat", OneHotEncoder(handle_unknown="ignore"), categorical)])),
+        ("logreg", LogisticRegression(max_iter=cfg["baseline"]["max_iter"], class_weight=cfg["baseline"]["class_weight"])),
+    ]).fit(train[features], train[y])
+    cb = cfg["catboost"]
+    model = CatBoostClassifier(iterations=iterations or cb["iterations"], learning_rate=cb["learning_rate"], depth=cb["depth"],
+                               cat_features=categorical, random_seed=seed, verbose=False,
+                               allow_writing_files=False).fit(train[features], train[y])
 
-    val_scores = model.predict_proba(val[FEATURES])[:, 1]
+    val_scores = model.predict_proba(val[features])[:, 1]
     validation = {
-        "logistic_regression": evaluate(val[y].values, baseline.predict_proba(val[FEATURES])[:, 1]),
+        "logistic_regression": evaluate(val[y].values, baseline.predict_proba(val[features])[:, 1]),
         "catboost": evaluate(val[y].values, val_scores),
     }
     t = choose_thresholds(val[y].values, val.order_value.values, val_scores)
-    test_scores = model.predict_proba(test[FEATURES])[:, 1]
+    test_scores = model.predict_proba(test[features])[:, 1]
     test_metrics = evaluate(test[y].values, test_scores)
     test_cost = return_cost(test[y].values, test.order_value.values, test_scores, t["inspect"], t["restrict"])
     allow_all = return_cost(test[y].values, test.order_value.values, test_scores, 1.0, 1.0001)
@@ -95,10 +114,11 @@ def train_returns(n: int = 40_000, seed: int = 11, iterations: int = 500, out_di
     meta = {
         "model": "catboost", "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "data": f"synthetic orders, {n:,} rows, chronological 70/15/15 split",
-        "features": FEATURES, "categorical_features": CATEGORICAL_FEATURES,
+        "feature_set": cfg["feature_set"],
+        "features": features, "categorical_features": categorical,
         "validation": validation, "test": test_metrics,
         "thresholds": {"inspect": t["inspect"], "restrict": t["restrict"], "selected_on": "validation",
-                       "max_inspect_rate": 0.10},
+                       "max_inspect_rate": cfg["thresholds"]["max_inspect_rate"]},
         "test_cost": test_cost, "test_cost_allow_all": allow_all,
         "assumptions": {"abuse_loss_rate": ABUSE_LOSS_RATE, "inspect_cost": INSPECT_COST,
                         "inspect_catch": INSPECT_CATCH, "restrict_lost_margin": RESTRICT_LOST_MARGIN},

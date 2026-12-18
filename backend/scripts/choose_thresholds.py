@@ -11,6 +11,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from payshield.core.config_files import load  # noqa: E402
 from payshield.risk.cost import (  # noqa: E402
     CostAssumptions, baseline_policies, cost_breakdown, decide, search_thresholds,
 )
@@ -38,7 +39,7 @@ def show(name, r):
           f"review {r['review_rate']:.1%} block {r['block_rate']:.1%} | fraud caught {r['fraud_caught_rate']:.0%}")
 
 
-print(f"Searched {len(grid)} threshold pairs on VALIDATION (review capacity <= 5%)")
+print(f"Searched {len(grid)} threshold pairs on VALIDATION (review capacity from config/training.yaml)")
 print(f"Chosen: REVIEW if score >= {review_t}, BLOCK if score >= {block_t}\n")
 print("TEST split (newest payments), rupee cost of each policy:")
 show("approve everything", baselines["approve_everything"])
@@ -50,7 +51,7 @@ print(f"\nSaving vs approving everything: ₹{saved:,.0f} "
 
 thresholds = {
     "review": review_t, "block": block_t, "selected_on": "validation",
-    "max_review_rate": 0.05, "assumptions": assumptions.to_dict(),
+    "max_review_rate": load("training")["fraud_model"]["thresholds"]["max_review_rate"], "assumptions": assumptions.to_dict(),
     "test_result": test_result, "test_baselines": baselines,
 }
 (ARTIFACTS / "thresholds.json").write_text(json.dumps(thresholds, indent=2))

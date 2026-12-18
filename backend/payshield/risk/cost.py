@@ -16,17 +16,22 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
+from payshield.core.config_files import load
+
 APPROVE, REVIEW, BLOCK = "APPROVE", "REVIEW", "BLOCK"
 
 
+_FRAUD = load("cost_assumptions")["fraud"]
+_THRESHOLDS = load("training")["fraud_model"]["thresholds"]
+
 @dataclass(frozen=True)
 class CostAssumptions:
-    """What each kind of mistake costs the merchant (INR). Change to fit your business."""
-    margin_rate: float = 0.20          # profit lost when a GOOD customer's payment is blocked
-    chargeback_fee: float = 500.0      # bank fee charged on every approved fraud
-    review_cost: float = 150.0         # analyst time per manual review
-    review_catch_rate: float = 0.90    # share of fraud that analysts correctly stop
-    review_dropout_rate: float = 0.05  # share of good customers who give up while waiting
+    """What each kind of mistake costs the merchant (INR). Defaults: config/cost_assumptions.yaml."""
+    margin_rate: float = float(_FRAUD["margin_rate"])                  # profit lost when a GOOD payment is blocked
+    chargeback_fee: float = float(_FRAUD["chargeback_fee"])            # bank fee on every approved fraud
+    review_cost: float = float(_FRAUD["review_cost"])                  # analyst time per manual review
+    review_catch_rate: float = float(_FRAUD["review_catch_rate"])      # share of reviewed fraud analysts stop
+    review_dropout_rate: float = float(_FRAUD["review_dropout_rate"])  # good customers who give up while waiting
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -73,7 +78,8 @@ def cost_breakdown(labels: np.ndarray, amounts: np.ndarray, decisions: np.ndarra
 
 def search_thresholds(labels: np.ndarray, amounts: np.ndarray, scores: np.ndarray,
                       a: CostAssumptions = CostAssumptions(),
-                      max_review_rate: float | None = 0.05, step: float = 0.025) -> tuple[dict, list[dict]]:
+                      max_review_rate: float | None = _THRESHOLDS["max_review_rate"],
+                      step: float = _THRESHOLDS["step"]) -> tuple[dict, list[dict]]:
     """Try every (review, block) pair on a grid and return the cheapest one.
 
     `max_review_rate` models analyst capacity: e.g. the team can only check 5%

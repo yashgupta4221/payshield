@@ -1,0 +1,17 @@
+# Settings for `make train`, `make thresholds` and `make train-returns`.
+
+fraud_model:
+  feature_set: synthetic_full
+  data: {payments: 60000, seed: 7}
+  split: {train: 0.70, validation: 0.15}        # the newest 15% is the held-out test
+  baseline: {max_iter: 2000, class_weight: balanced}
+  catboost: {iterations: 500, learning_rate: 0.05, depth: 5, seed: 7}
+  thresholds: {step: 0.025, max_review_rate: 0.05}
+
+returns_model:
+  feature_set: synthetic_full
+  data: {orders: 40000, seed: 11}
+  split: {train: 0.70, validation: 0.15}
+  baseline: {max_iter: 2000, class_weight: balanced}
+  catboost: {iterations: 500, learning_rate: 0.05, depth: 5, seed: 11}
+  thresholds: {step: 0.025, max_inspect_rate: 0.10}

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from payshield.core.config import get_settings
-from payshield.core.database import create_tables, database_is_up
+from payshield.core.database import database_is_up
 from payshield.risk.api import router as risk_router
 from payshield.risk.evidence_api import router as evidence_router
 from payshield.risk.insights_api import router as insights_router
@@ -22,7 +22,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    create_tables()
+    # Tables are created and changed by Alembic migrations (scripts/migrate.py runs before the API starts).
     yield
 
 

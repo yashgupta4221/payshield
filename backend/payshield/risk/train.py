@@ -6,6 +6,7 @@ Two models are trained on the TRAIN split and compared on VALIDATION:
                          and learns combinations of features (fraud patterns)
 
 The winner is scored ONCE on the TEST split (the newest payments) and saved.
+All settings come from config/training.yaml and config/feature_sets.yaml.
 """
 from __future__ import annotations
 
@@ -22,11 +23,18 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from payshield.risk.synthetic import (
-    CATEGORICAL_FEATURES, FEATURES, NUMERIC_FEATURES, generate_payments, split_by_time,
-)
+from payshield.core.config_files import feature_set, load
+from payshield.risk.synthetic import generate_payments, split_by_time
 
 ARTIFACTS = Path("artifacts")
+
+
+def settings() -> dict:
+    return load("training")["fraud_model"]
+
+
+def columns(name: str | None = None) -> tuple[list[str], list[str]]:
+    return feature_set("fraud", name or settings()["feature_set"])
 
 
 def evaluate(labels: np.ndarray, scores: np.ndarray) -> dict:
@@ -49,48 +57,59 @@ def evaluate(labels: np.ndarray, scores: np.ndarray) -> dict:
     }
 
 
-def train_baseline(train: pd.DataFrame) -> Pipeline:
+def train_baseline(train: pd.DataFrame, feature_set_name: str | None = None) -> Pipeline:
+    numeric, categorical = columns(feature_set_name)
+    cfg = settings()["baseline"]
     preprocess = ColumnTransformer([
-        ("numbers", StandardScaler(), NUMERIC_FEATURES),
-        ("categories", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL_FEATURES),
+        ("numbers", StandardScaler(), numeric),
+        ("categories", OneHotEncoder(handle_unknown="ignore"), categorical),
     ])
     model = Pipeline([
         ("preprocess", preprocess),
-        ("logreg", LogisticRegression(max_iter=2000, class_weight="balanced")),
+        ("logreg", LogisticRegression(max_iter=cfg["max_iter"], class_weight=cfg["class_weight"])),
     ])
-    return model.fit(train[FEATURES], train.is_fraud)
+    return model.fit(train[numeric + categorical], train.is_fraud)
 
 
-def train_catboost(train: pd.DataFrame, iterations: int = 500, seed: int = 7) -> CatBoostClassifier:
+def train_catboost(train: pd.DataFrame, iterations: int | None = None, seed: int | None = None,
+                   feature_set_name: str | None = None) -> CatBoostClassifier:
+    numeric, categorical = columns(feature_set_name)
+    cfg = settings()["catboost"]
     model = CatBoostClassifier(
-        iterations=iterations,
-        learning_rate=0.05,
-        depth=5,
-        cat_features=CATEGORICAL_FEATURES,
-        random_seed=seed,
+        iterations=iterations or cfg["iterations"],
+        learning_rate=cfg["learning_rate"],
+        depth=cfg["depth"],
+        cat_features=categorical,
+        random_seed=cfg["seed"] if seed is None else seed,
         verbose=False,
         allow_writing_files=False,  # no catboost_info/ log folder
     )
-    return model.fit(train[FEATURES], train.is_fraud)
+    return model.fit(train[numeric + categorical], train.is_fraud)
 
 
-def run_training(n: int = 60_000, seed: int = 7, iterations: int = 500,
+def run_training(n: int | None = None, seed: int | None = None, iterations: int | None = None,
                  out_dir: Path = ARTIFACTS) -> dict:
+    cfg = settings()
+    n = n or cfg["data"]["payments"]
+    seed = cfg["data"]["seed"] if seed is None else seed
+    numeric, categorical = columns()
+    features = numeric + categorical
+
     df = generate_payments(n=n, seed=seed)
-    train, val, test = split_by_time(df)
+    train, val, test = split_by_time(df, cfg["split"]["train"], cfg["split"]["validation"])
 
     baseline = train_baseline(train)
     catboost = train_catboost(train, iterations=iterations, seed=seed)
 
     validation = {
-        "logistic_regression": evaluate(val.is_fraud.values, baseline.predict_proba(val[FEATURES])[:, 1]),
-        "catboost": evaluate(val.is_fraud.values, catboost.predict_proba(val[FEATURES])[:, 1]),
+        "logistic_regression": evaluate(val.is_fraud.values, baseline.predict_proba(val[features])[:, 1]),
+        "catboost": evaluate(val.is_fraud.values, catboost.predict_proba(val[features])[:, 1]),
     }
     winner = max(validation, key=lambda name: validation[name]["pr_auc"])
 
     # The test split is touched only here, once, for the chosen model.
-    val_scores = catboost.predict_proba(val[FEATURES])[:, 1]
-    test_scores = catboost.predict_proba(test[FEATURES])[:, 1]
+    val_scores = catboost.predict_proba(val[features])[:, 1]
+    test_scores = catboost.predict_proba(test[features])[:, 1]
     test_metrics = evaluate(test.is_fraud.values, test_scores)
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -105,9 +124,10 @@ def run_training(n: int = 60_000, seed: int = 7, iterations: int = 500,
         "validation_winner": winner,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "data": f"synthetic, {n:,} payments, chronological 70/15/15 split",
+        "feature_set": cfg["feature_set"],
         "rows": {"train": len(train), "validation": len(val), "test": len(test)},
-        "features": FEATURES,
-        "categorical_features": CATEGORICAL_FEATURES,
+        "features": features,
+        "categorical_features": categorical,
         "validation": validation,
         "test": test_metrics,
     }

@@ -1,0 +1,15 @@
+# What each outcome costs the merchant (INR). Illustrative assumptions:
+# change them to fit a real business, then re-run `make thresholds`.
+
+fraud:
+  margin_rate: 0.20          # profit lost when a GOOD customer's payment is blocked
+  chargeback_fee: 500        # bank fee charged on every approved fraud
+  review_cost: 150           # analyst time per manual review
+  review_catch_rate: 0.90    # share of fraud that analysts correctly stop
+  review_dropout_rate: 0.05  # share of good customers who give up while waiting
+
+returns:
+  abuse_loss_rate: 0.30        # an abusive return loses ~30% of the order value
+  inspect_cost: 60             # warehouse check per inspected return
+  inspect_catch: 0.80          # inspection stops 80% of abusive refunds
+  restrict_lost_margin: 0.12   # an honest customer restricted may cancel: ~12% of value lost

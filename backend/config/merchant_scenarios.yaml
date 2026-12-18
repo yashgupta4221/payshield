@@ -1,0 +1,26 @@
+# Three typical merchants. Same model, very different economics.
+# Each scenario overrides the fraud cost assumptions in cost_assumptions.yaml.
+
+A:
+  name: Low-margin merchant (groceries, electronics)
+  margin_rate: 0.08
+  chargeback_fee: 500
+  review_cost: 200
+  review_catch_rate: 0.85
+  review_dropout_rate: 0.08
+
+B:
+  name: Moderate merchant (fashion, general retail)
+  margin_rate: 0.20
+  chargeback_fee: 500
+  review_cost: 150
+  review_catch_rate: 0.90
+  review_dropout_rate: 0.05
+
+C:
+  name: High-margin merchant (software, digital goods)
+  margin_rate: 0.60
+  chargeback_fee: 700
+  review_cost: 120
+  review_catch_rate: 0.92
+  review_dropout_rate: 0.03

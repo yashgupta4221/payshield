@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "sqlite:///./payshield.db"
     cors_origins: str = "http://localhost:5173"
+    artifacts_dir: str = "artifacts"
+    rules_path: str = "rules/merchant_rules.yaml"
 
     @property
     def cors_list(self) -> list[str]:

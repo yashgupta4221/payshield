@@ -1,0 +1,27 @@
+# Merchant rules: hard business rules that run AFTER the model.
+# A rule can only make a decision STRICTER (APPROVE -> REVIEW -> BLOCK), never softer.
+# All conditions in a rule must be true for it to fire.
+# Operators: gt, gte, lt, lte, eq, in
+rules:
+  - id: R1
+    name: Card-testing burst
+    action: REVIEW
+    reason: 4 or more different cards tried in 24 hours
+    conditions:
+      - {field: distinct_cards_24h, op: gte, value: 4}
+
+  - id: R2
+    name: Brand-new account, big foreign payment
+    action: REVIEW
+    reason: Account under 3 days old, foreign IP and amount above 20,000
+    conditions:
+      - {field: account_age_days, op: lt, value: 3}
+      - {field: ip_country_mismatch, op: eq, value: 1}
+      - {field: amount, op: gt, value: 20000}
+
+  - id: R3
+    name: Repeat chargebacks
+    action: BLOCK
+    reason: Customer already has 2 or more chargebacks
+    conditions:
+      - {field: prior_chargebacks, op: gte, value: 2}

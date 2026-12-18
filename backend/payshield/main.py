@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from payshield.core.config import get_settings
 from payshield.core.database import create_tables, database_is_up
+from payshield.risk.api import router as risk_router
 
 settings = get_settings()
 
@@ -39,3 +40,6 @@ def health():
         "database": "up" if db_ok else "down",
         "environment": settings.app_env,
     }
+
+
+app.include_router(risk_router)

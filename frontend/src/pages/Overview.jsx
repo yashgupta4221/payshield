@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api.js";
 import { Card, ErrorBox, Loading, Stat, inr, pct } from "../components/ui.jsx";
+import ModelInsights from "../components/ModelInsights.jsx";
 
 const STATUS_COLORS = { approved: "#10b981", in_review: "#f59e0b", blocked: "#f43f5e" };
 
@@ -113,6 +114,8 @@ export default function Overview() {
           <p className="mt-3 text-xs text-slate-500">Trained on {model.data}. Merchant rules active: {model.rules.map((r) => r.id).join(", ")}.</p>
         </Card>
       )}
+
+      <ModelInsights />
     </div>
   );
 }

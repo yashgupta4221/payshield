@@ -30,6 +30,7 @@ class PaymentOut(BaseModel):
     reviewed_by: str | None = None
     review_note: str | None = None
     reviewed_at: datetime | None = None
+    simulated_is_fraud: int | None = None   # only for simulated traffic: the hidden answer
 
 
 class ReviewIn(BaseModel):

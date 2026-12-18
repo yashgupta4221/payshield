@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { Card, DecisionBadge, ErrorBox, RiskBar } from "../components/ui.jsx";
+import BatchScore from "../components/BatchScore.jsx";
 
 // Ready-made examples of each fraud pattern the model learned, plus a normal payment.
 const PRESETS = {
@@ -143,6 +144,8 @@ export default function RiskCheck() {
           )}
         </Card>
       </div>
+
+      <BatchScore />
     </div>
   );
 }

@@ -7,6 +7,8 @@ export default function CostLab() {
   const [params, setParams] = useState(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [capacity, setCapacity] = useState(0.05);
+  const [searching, setSearching] = useState(false);
 
   // Start from the live thresholds
   useEffect(() => {
@@ -27,6 +29,16 @@ export default function CostLab() {
 
   if (!params) return <ErrorBox error={error} />;
   const set = (key, value) => setParams({ ...params, [key]: Number(value) });
+
+  // Ask the API for the cheapest thresholds that fit the analysts' review capacity
+  const findCheapest = async () => {
+    setSearching(true);
+    try {
+      const best = await api.optimalThresholds({ max_review_rate: capacity, margin_rate: params.margin_rate,
+        chargeback_fee: params.chargeback_fee, review_cost: params.review_cost });
+      setParams({ ...params, review: best.review_threshold, block: best.block_threshold });
+    } catch (e) { setError(e); } finally { setSearching(false); }
+  };
 
   const chart = data && [
     ["Approve everything", data.approve_everything],
@@ -54,6 +66,13 @@ export default function CostLab() {
             format={(v) => pct(v, 0)} onChange={(v) => set("margin_rate", v)} />
           <Slider label="Chargeback fee" value={params.chargeback_fee} min={0} max={2000} step={50} format={inr} onChange={(v) => set("chargeback_fee", v)} />
           <Slider label="Cost of one manual review" value={params.review_cost} min={0} max={1000} step={10} format={inr} onChange={(v) => set("review_cost", v)} />
+          <h3 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Analyst capacity</h3>
+          <Slider label="Max share of payments sent to review" value={capacity} min={0.005} max={0.2} step={0.005}
+            format={(v) => pct(v)} onChange={(v) => setCapacity(Number(v))} />
+          <button onClick={findCheapest} disabled={searching}
+            className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+            {searching ? "Searching…" : "Find the cheapest thresholds for this capacity"}
+          </button>
         </Card>
 
         <div className="space-y-6 lg:col-span-2">

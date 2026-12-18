@@ -12,6 +12,7 @@ export default function ReviewQueue() {
   const [analyst, setAnalyst] = useState(loadName);
   const [notes, setNotes] = useState({});
   const [done, setDone] = useState([]);
+  const [revealed, setRevealed] = useState({});
   const [error, setError] = useState(null);
 
   const load = () => api.reviewQueue().then(setQueue).catch(setError);
@@ -22,7 +23,9 @@ export default function ReviewQueue() {
     setError(null);
     try {
       const updated = await api.review(p.id, action, analyst.trim(), notes[p.id] || null);
-      setDone([{ id: p.id, action, amount: p.amount }, ...done]);
+      const correct = p.simulated_is_fraud === null || p.simulated_is_fraud === undefined
+        ? null : (action === "block") === (p.simulated_is_fraud === 1);
+      setDone([{ id: p.id, action, amount: p.amount, correct }, ...done]);
       setQueue(queue.filter((q) => q.id !== updated.id));
     } catch (e) {
       setError(e);
@@ -48,6 +51,7 @@ export default function ReviewQueue() {
       {done.length > 0 && (
         <p className="text-sm text-slate-600">
           Reviewed this session: {done.length} ({done.filter((d) => d.action === "block").length} blocked, {done.filter((d) => d.action === "approve").length} approved)
+          {done.some((d) => d.correct !== null) && <> · your accuracy on simulated payments: <b>{done.filter((d) => d.correct).length}/{done.filter((d) => d.correct !== null).length}</b></>}
         </p>
       )}
 
@@ -77,6 +81,13 @@ export default function ReviewQueue() {
                   </ul>
                 </div>
                 <div className="flex items-center gap-2">
+                  {p.simulated_is_fraud !== null && p.simulated_is_fraud !== undefined && (
+                    revealed[p.id]
+                      ? <span className={`rounded px-2 py-1 text-xs font-semibold ${p.simulated_is_fraud ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>
+                          {p.simulated_is_fraud ? "Really fraud" : "Really honest"}</span>
+                      : <button onClick={() => setRevealed({ ...revealed, [p.id]: true })}
+                          className="text-xs text-slate-500 underline" title="Training mode: simulated payments know the answer">Reveal answer</button>
+                  )}
                   <input placeholder="Note (optional)" value={notes[p.id] || ""}
                     onChange={(e) => setNotes({ ...notes, [p.id]: e.target.value })}
                     className="w-48 rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />

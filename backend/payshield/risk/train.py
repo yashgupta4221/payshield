@@ -69,6 +69,7 @@ def train_catboost(train: pd.DataFrame, iterations: int = 500, seed: int = 7) ->
         cat_features=CATEGORICAL_FEATURES,
         random_seed=seed,
         verbose=False,
+        allow_writing_files=False,  # no catboost_info/ log folder
     )
     return model.fit(train[FEATURES], train.is_fraud)
 

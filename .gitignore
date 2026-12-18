@@ -8,3 +8,4 @@ frontend/dist/
 backend/artifacts/
 .DS_Store
 backend/data/
+catboost_info/

@@ -44,4 +44,10 @@ export const api = {
   optimalThresholds: (params) => request(`/risk/optimal-thresholds?${new URLSearchParams(params)}`),
   returnsModel: () => request("/returns/model"),
   scoreReturn: (order) => post("/returns/score", order),
+  scenarios: () => request("/evidence/scenarios"),
+  sensitivity: (params) => request(`/evidence/sensitivity?${new URLSearchParams(params)}`),
+  errorAnalysis: (segment) => request(`/evidence/errors?segment=${segment}`),
+  cases: () => request("/evidence/cases"),
+  prCurves: () => request("/evidence/pr-curves"),
+  benchmark: (runs) => request(`/evidence/benchmark?runs=${runs}`, { method: "POST" }),
 };

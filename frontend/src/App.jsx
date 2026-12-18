@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import {
   Activity, Calculator, ClipboardCheck, CreditCard, LayoutDashboard, Menu, Network,
-  PackageX, Scale, ScanSearch, X,
+  FlaskConical, PackageX, Scale, ScanSearch, X,
 } from "lucide-react";
 import { api } from "./api.js";
 import AbuseRings from "./pages/AbuseRings.jsx";
@@ -10,6 +10,7 @@ import ChargebackDetail from "./pages/ChargebackDetail.jsx";
 import Chargebacks from "./pages/Chargebacks.jsx";
 import CostLab from "./pages/CostLab.jsx";
 import FraudPulse from "./pages/FraudPulse.jsx";
+import ModelEvidence from "./pages/ModelEvidence.jsx";
 import Overview from "./pages/Overview.jsx";
 import PaymentDetail from "./pages/PaymentDetail.jsx";
 import Payments from "./pages/Payments.jsx";
@@ -25,6 +26,7 @@ const NAV = [
     { to: "/risk-check", label: "Risk Check", icon: ScanSearch },
     { to: "/review-queue", label: "Review Queue", icon: ClipboardCheck },
     { to: "/cost-lab", label: "Cost Lab", icon: Calculator },
+    { to: "/model-evidence", label: "Model Evidence", icon: FlaskConical },
   ] },
   { group: "Monitoring", items: [
     { to: "/fraud-pulse", label: "Fraud Pulse", icon: Activity },
@@ -141,6 +143,7 @@ export default function App() {
             <Route path="/payments/:id" element={<PaymentDetail />} />
             <Route path="/risk-check" element={<RiskCheck />} />
             <Route path="/review-queue" element={<ReviewQueue />} />
+            <Route path="/model-evidence" element={<ModelEvidence />} />
             <Route path="/cost-lab" element={<CostLab />} />
             <Route path="/fraud-pulse" element={<FraudPulse />} />
             <Route path="/abuse-rings" element={<AbuseRings />} />

@@ -48,6 +48,7 @@ def cost_lab(
     margin_rate: float = Query(0.20, ge=0, le=1),
     chargeback_fee: float = Query(500, ge=0),
     review_cost: float = Query(150, ge=0),
+    review_catch_rate: float = Query(0.90, ge=0, le=1), review_dropout_rate: float = Query(0.05, ge=0, le=1),
     scorer: RiskScorer = Depends(scorer_dependency),
 ):
     """What-if: the rupee cost of ANY thresholds and cost assumptions.
@@ -59,7 +60,8 @@ def cost_lab(
         raise HTTPException(status_code=422, detail="review threshold must be below block threshold")
     df = _validation_scores(str(Path(scorer.artifacts_dir) / "validation_scores.csv"))
     labels, amounts, scores = df.is_fraud.values, df.amount.values, df.risk_score.values
-    a = CostAssumptions(margin_rate=margin_rate, chargeback_fee=chargeback_fee, review_cost=review_cost)
+    a = CostAssumptions(margin_rate=margin_rate, chargeback_fee=chargeback_fee, review_cost=review_cost,
+                        review_catch_rate=review_catch_rate, review_dropout_rate=review_dropout_rate)
     live = scorer.metadata["thresholds"]
     return {
         "split": "validation",

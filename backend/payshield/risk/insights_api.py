@@ -32,9 +32,11 @@ def score_batch(body: BatchIn, scorer: RiskScorer = Depends(scorer_dependency)):
 @router.get("/optimal-thresholds")
 def optimal(max_review_rate: float = Query(0.05, ge=0.0, le=0.5),
             margin_rate: float = Query(0.20, ge=0, le=1), chargeback_fee: float = Query(500, ge=0),
-            review_cost: float = Query(150, ge=0), scorer: RiskScorer = Depends(scorer_dependency)):
+            review_cost: float = Query(150, ge=0),
+    review_catch_rate: float = Query(0.90, ge=0, le=1), review_dropout_rate: float = Query(0.05, ge=0, le=1), scorer: RiskScorer = Depends(scorer_dependency)):
     """Cheapest thresholds on validation for a given analyst capacity and cost assumptions."""
-    a = CostAssumptions(margin_rate=margin_rate, chargeback_fee=chargeback_fee, review_cost=review_cost)
+    a = CostAssumptions(margin_rate=margin_rate, chargeback_fee=chargeback_fee, review_cost=review_cost,
+                        review_catch_rate=review_catch_rate, review_dropout_rate=review_dropout_rate)
     try:
         return insights.optimal_thresholds(scorer, max_review_rate, a)
     except ValueError as exc:

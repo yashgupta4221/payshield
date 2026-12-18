@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { api } from "../api.js";
 import { Card, DecisionBadge, ErrorBox, RiskBar } from "../components/ui.jsx";
 import BatchScore from "../components/BatchScore.jsx";
@@ -22,7 +22,9 @@ const FLAGS = [
 ];
 
 export default function RiskCheck() {
-  const [form, setForm] = useState(PRESETS["Normal UPI payment"]);
+  const location = useLocation();
+  const loaded = location.state?.payment;
+  const [form, setForm] = useState(loaded ?? PRESETS["Normal UPI payment"]);
   const [result, setResult] = useState(null);
   const [saved, setSaved] = useState(null);
   const [error, setError] = useState(null);
@@ -51,6 +53,7 @@ export default function RiskCheck() {
         <h1 className="text-xl font-semibold text-slate-900">Risk Check</h1>
         <p className="text-sm text-slate-500">Try any payment and see what PayShield decides, and why.</p>
       </header>
+      {loaded && <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800 ring-1 ring-brand-200">Loaded from Model Evidence: {location.state.from}</p>}
 
       <div className="flex flex-wrap gap-2">
         {Object.keys(PRESETS).map((name) => (

@@ -64,6 +64,7 @@ def cost_breakdown(labels: np.ndarray, amounts: np.ndarray, decisions: np.ndarra
         "review_rate": round(float(reviewed.mean()), 4),
         "block_rate": round(float(blocked.mean()), 4),
         "fraud_caught_rate": round(float((fraud & ~approved).sum() / max(n_fraud, 1)), 4),
+        "fraud_amount_caught_rate": round(float(amounts[fraud & ~approved].sum() / max(amounts[fraud].sum(), 1)), 4),
         "block_precision": round(float((fraud & blocked).sum() / max(blocked.sum(), 1)), 4),
         "good_customers_blocked": int((good & blocked).sum()),
         "payments": n,

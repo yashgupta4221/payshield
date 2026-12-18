@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from payshield.core.config import get_settings
 from payshield.core.database import create_tables, database_is_up
 from payshield.risk.api import router as risk_router
+from payshield.returns.api import router as returns_router
 from payshield.risk.rings_api import router as rings_router
 from payshield.risk.pulse_api import router as pulse_router
 from payshield.payments import models as payment_models  # noqa: F401  (registers the table)
@@ -53,3 +54,4 @@ app.include_router(payments_router)
 app.include_router(pulse_router)
 app.include_router(rings_router)
 app.include_router(chargebacks_router)
+app.include_router(returns_router)

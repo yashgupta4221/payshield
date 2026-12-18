@@ -29,4 +29,6 @@ export const api = {
   pulseReplay: (params) => request(`/pulse/replay?${new URLSearchParams(params)}`),
   pulseUpload: (csv, window_hours, z_threshold) => post("/pulse/upload", { csv, window_hours, z_threshold }),
   pulseSample: () => request("/pulse/sample-csv"),
+  rings: () => request("/rings"),
+  ringGraph: (id) => request(`/rings/${id}`),
 };

@@ -26,4 +26,7 @@ export const api = {
   reviewQueue: () => request("/reviews/queue?limit=100"),
   review: (id, action, analyst, note) => post(`/payments/${id}/review`, { action, analyst, note }),
   costLab: (params) => request(`/risk/cost-lab?${new URLSearchParams(params)}`),
+  pulseReplay: (params) => request(`/pulse/replay?${new URLSearchParams(params)}`),
+  pulseUpload: (csv, window_hours, z_threshold) => post("/pulse/upload", { csv, window_hours, z_threshold }),
+  pulseSample: () => request("/pulse/sample-csv"),
 };

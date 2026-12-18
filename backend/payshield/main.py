@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from payshield.core.config import get_settings
 from payshield.core.database import create_tables, database_is_up
 from payshield.risk.api import router as risk_router
+from payshield.risk.pulse_api import router as pulse_router
 from payshield.payments import models as payment_models  # noqa: F401  (registers the table)
 from payshield.payments.api import router as payments_router
 
@@ -46,3 +47,4 @@ def health():
 
 app.include_router(risk_router)
 app.include_router(payments_router)
+app.include_router(pulse_router)

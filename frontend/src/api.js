@@ -42,4 +42,6 @@ export const api = {
   insights: () => request("/risk/insights"),
   scoreBatch: (csv) => post("/risk/score-batch", { csv }),
   optimalThresholds: (params) => request(`/risk/optimal-thresholds?${new URLSearchParams(params)}`),
+  returnsModel: () => request("/returns/model"),
+  scoreReturn: (order) => post("/returns/score", order),
 };

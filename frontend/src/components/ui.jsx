@@ -7,7 +7,7 @@ export const pct = (value, digits = 1) => `${(Number(value || 0) * 100).toFixed(
 
 export function Card({ title, action, children, className = "" }) {
   return (
-    <section className={`rounded-xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
+    <section className={`rounded-lg border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
           {title && <h2 className="text-sm font-semibold text-slate-700">{title}</h2>}
@@ -25,10 +25,10 @@ export function Stat({ label, value, hint, tone = "slate" }) {
     green: "text-emerald-600",
     amber: "text-amber-600",
     red: "text-rose-600",
-    indigo: "text-indigo-600",
+    indigo: "text-brand-600",
   };
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
       <p className={`mt-1 text-2xl font-semibold tabular-nums ${tones[tone]}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}

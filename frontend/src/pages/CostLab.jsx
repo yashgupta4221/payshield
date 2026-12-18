@@ -51,7 +51,7 @@ export default function CostLab() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Cost Lab</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Cost Lab</h1>
         <p className="text-sm text-slate-500">
           Move the thresholds and cost assumptions and see the rupee impact on {data?.payments.toLocaleString("en-IN") ?? "…"} validation payments.
         </p>
@@ -70,7 +70,7 @@ export default function CostLab() {
           <Slider label="Max share of payments sent to review" value={capacity} min={0.005} max={0.2} step={0.005}
             format={(v) => pct(v)} onChange={(v) => setCapacity(Number(v))} />
           <button onClick={findCheapest} disabled={searching}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+            className="w-full rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50">
             {searching ? "Searching…" : "Find the cheapest thresholds for this capacity"}
           </button>
         </Card>
@@ -95,9 +95,9 @@ export default function CostLab() {
                     <YAxis tickFormatter={(v) => `₹${(v / 100000).toFixed(1)}L`} tick={{ fontSize: 12 }} />
                     <Tooltip formatter={(v) => inr(v)} />
                     <Legend />
-                    <Bar dataKey="Fraud loss" stackId="c" fill="#f43f5e" />
-                    <Bar dataKey="False declines" stackId="c" fill="#f59e0b" />
-                    <Bar dataKey="Review cost" stackId="c" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="Fraud loss" stackId="c" fill="#b4233c" />
+                    <Bar dataKey="False declines" stackId="c" fill="#c27c0e" />
+                    <Bar dataKey="Review cost" stackId="c" fill="#1d6b45" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
                 <p className="mt-2 text-xs text-slate-500">
@@ -121,7 +121,7 @@ function Slider({ label, value, min, max, step, onChange, format = (v) => Number
         <span className="font-medium tabular-nums text-slate-900">{format(value)}</span>
       </div>
       <input type="range" min={min} max={max} step={step} value={value}
-        onChange={(e) => onChange(e.target.value)} className="mt-1 w-full accent-indigo-600" />
+        onChange={(e) => onChange(e.target.value)} className="mt-1 w-full accent-brand-600" />
     </label>
   );
 }

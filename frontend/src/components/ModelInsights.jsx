@@ -22,7 +22,7 @@ export default function ModelInsights() {
             <YAxis type="category" dataKey="feature" width={130} tick={{ fontSize: 11 }}
               tickFormatter={(f) => f.replaceAll("_", " ")} />
             <Tooltip formatter={(v) => `${v}%`} />
-            <Bar dataKey="importance" fill="#6366f1" radius={[0, 4, 4, 0]} />
+            <Bar dataKey="importance" fill="#1d6b45" radius={[0, 4, 4, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </Card>
@@ -53,7 +53,7 @@ export default function ModelInsights() {
                 <span className="tabular-nums">{pct(p.caught_rate, 0)} caught</span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-slate-100">
-                <div className="h-2 rounded-full bg-indigo-500" style={{ width: `${p.caught_rate * 100}%` }} />
+                <div className="h-2 rounded-full bg-brand-500" style={{ width: `${p.caught_rate * 100}%` }} />
               </div>
               <p className="mt-0.5 text-xs text-slate-500">{p.fraud_payments} fraud payments · {pct(p.blocked_rate, 0)} blocked outright</p>
             </li>

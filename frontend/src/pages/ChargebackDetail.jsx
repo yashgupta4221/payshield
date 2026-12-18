@@ -37,7 +37,7 @@ export default function ChargebackDetail() {
 
   return (
     <div className="space-y-6">
-      <Link to="/chargebacks" className="text-sm text-indigo-600 hover:underline">← All chargebacks</Link>
+      <Link to="/chargebacks" className="text-sm text-brand-600 hover:underline">← All chargebacks</Link>
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-xl font-semibold">{cb.id}</h1>
         <span className={`rounded-full px-2 py-0.5 text-xs ring-1 ${CB_STATUS[cb.status]}`}>{cb.status}</span>
@@ -49,7 +49,7 @@ export default function ChargebackDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Original payment">
           <dl className="space-y-1 text-sm">
-            <p><span className="text-slate-500">Payment</span> <Link to={`/payments/${d.payment.id}`} className="font-mono text-indigo-600">{d.payment.id}</Link></p>
+            <p><span className="text-slate-500">Payment</span> <Link to={`/payments/${d.payment.id}`} className="font-mono text-brand-600">{d.payment.id}</Link></p>
             <p><span className="text-slate-500">Customer</span> {d.payment.customer_id}</p>
             <p><span className="text-slate-500">Method</span> {d.payment.payment_method.replace("_", " ")}</p>
             <p><span className="text-slate-500">Fraud score at the time</span> <b>{d.payment.risk_score.toFixed(3)}</b> ({d.payment.decision})</p>
@@ -94,7 +94,7 @@ export default function ChargebackDetail() {
                   className="min-w-64 flex-1 rounded-lg border border-slate-300 px-3 py-1.5" />
               )}
               {open && (
-                <label className="cursor-pointer text-indigo-600 hover:underline">
+                <label className="cursor-pointer text-brand-600 hover:underline">
                   {item.has_file ? "Add another file" : "Attach file"}
                   <input type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" className="hidden" onChange={(e) => upload(item.item, e.target.files[0])} />
                 </label>
@@ -107,13 +107,13 @@ export default function ChargebackDetail() {
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Attached files</p>
             {d.files.map((f) => (
               <a key={f.id} href={`/api/chargebacks/${id}/files/${f.id}`} target="_blank" rel="noreferrer"
-                className="mr-4 text-indigo-600 hover:underline">{f.filename} ({Math.ceil(f.size_bytes / 1024)} KB)</a>
+                className="mr-4 text-brand-600 hover:underline">{f.filename} ({Math.ceil(f.size_bytes / 1024)} KB)</a>
             ))}
           </div>
         )}
         {open && (
           <button onClick={() => run(api.updateEvidence(id, values))}
-            className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Save evidence</button>
+            className="mt-4 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">Save evidence</button>
         )}
       </Card>
 

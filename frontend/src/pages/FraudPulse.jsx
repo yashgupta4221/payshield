@@ -57,7 +57,7 @@ export default function FraudPulse() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Fraud Pulse</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Fraud Pulse</h1>
         <p className="text-sm text-slate-500">
           Payments grouped into time windows. An alert fires when the share of risky payments jumps far above its usual level.
         </p>
@@ -75,18 +75,18 @@ export default function FraudPulse() {
           <label className="w-56">
             <span className="flex justify-between text-slate-600"><span>Alert sensitivity (z ≥)</span><b>{z}</b></span>
             <input type="range" min={2} max={6} step={0.5} value={z} onChange={(e) => setZ(Number(e.target.value))}
-              className="mt-2 w-full accent-indigo-600" />
+              className="mt-2 w-full accent-brand-600" />
           </label>
           <label className="flex items-center gap-2 text-slate-700">
             <input type="checkbox" checked={attack} onChange={(e) => setAttack(e.target.checked)} />
             Inject a card-testing attack
           </label>
-          <button onClick={runReplay} className="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">
+          <button onClick={runReplay} className="rounded-lg bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-800">
             Replay test period
           </button>
           <div className="ml-auto flex items-center gap-3">
-            <button onClick={downloadSample} className="text-indigo-600 hover:underline">Sample CSV</button>
-            <label className="cursor-pointer rounded-lg px-4 py-2 font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50">
+            <button onClick={downloadSample} className="text-brand-600 hover:underline">Sample CSV</button>
+            <label className="cursor-pointer rounded-lg px-4 py-2 font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
               Upload CSV
               <input type="file" accept=".csv" className="hidden" onChange={(e) => upload(e.target.files[0])} />
             </label>
@@ -114,9 +114,9 @@ export default function FraudPulse() {
                 <YAxis unit="%" tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(v) => (v === null ? "-" : `${Number(v).toFixed(1)}%`)} />
                 <Legend />
-                <Line type="monotone" dataKey="Flagged rate" stroke="#6366f1" dot={false} strokeWidth={2} />
+                <Line type="monotone" dataKey="Flagged rate" stroke="#1d6b45" dot={false} strokeWidth={2} />
                 <Line type="monotone" dataKey="Usual rate" stroke="#94a3b8" dot={false} strokeDasharray="5 4" />
-                {data.has_labels && <Line type="monotone" dataKey="Actual fraud rate" stroke="#f43f5e" dot={false} strokeWidth={1} />}
+                {data.has_labels && <Line type="monotone" dataKey="Actual fraud rate" stroke="#b4233c" dot={false} strokeWidth={1} />}
                 <Scatter dataKey="alert" name="Alert" fill="#e11d48" />
               </ComposedChart>
             </ResponsiveContainer>

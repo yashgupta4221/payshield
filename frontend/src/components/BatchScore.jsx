@@ -24,8 +24,8 @@ export default function BatchScore() {
   return (
     <Card title="Batch scoring (CSV, up to 1,000 payments)"
       action={<div className="flex gap-3 text-sm">
-        <button onClick={sample} className="text-indigo-600 hover:underline">Sample CSV</button>
-        <label className="cursor-pointer rounded-lg px-3 py-1.5 font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50">
+        <button onClick={sample} className="text-brand-600 hover:underline">Sample CSV</button>
+        <label className="cursor-pointer rounded-lg px-3 py-1.5 font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
           {busy ? "Scoring…" : "Upload CSV"}
           <input type="file" accept=".csv" className="hidden" onChange={(e) => upload(e.target.files[0])} />
         </label>

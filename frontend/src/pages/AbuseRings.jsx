@@ -7,7 +7,7 @@ const KIND_STYLE = {
   card: { fill: "#8b5cf6", label: "Card" },
   email: { fill: "#0ea5e9", label: "Email" },
 };
-const riskColor = (risk, review, block) => (risk >= block ? "#e11d48" : risk >= review ? "#f59e0b" : "#10b981");
+const riskColor = (risk, review, block) => (risk >= block ? "#e11d48" : risk >= review ? "#c27c0e" : "#2f8257");
 
 export default function AbuseRings() {
   const [data, setData] = useState(null);
@@ -38,7 +38,7 @@ export default function AbuseRings() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Abuse Rings</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Abuse Rings</h1>
         <p className="text-sm text-slate-500">
           Payments linked through shared devices, cards and emails. Many fake accounts behind one fraudster show up as one cluster.
         </p>
@@ -65,7 +65,7 @@ export default function AbuseRings() {
               <tbody>
                 {data.clusters.map((c) => (
                   <tr key={c.cluster_id} onClick={() => setSelected(c.cluster_id)}
-                    className={`cursor-pointer border-b border-slate-100 ${c.cluster_id === selected ? "bg-indigo-50" : "hover:bg-slate-50"}`}>
+                    className={`cursor-pointer border-b border-slate-100 ${c.cluster_id === selected ? "bg-brand-50" : "hover:bg-slate-50"}`}>
                     <td className="py-2 font-mono text-xs">{c.cluster_id}</td>
                     <td className="py-2 text-right">{c.customers}</td>
                     <td className="py-2 text-right tabular-nums">{c.avg_risk.toFixed(3)}</td>

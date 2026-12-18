@@ -36,7 +36,7 @@ export default function ReviewQueue() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Review Queue</h1>
+          <h1 className="text-xl font-semibold text-slate-900">Review Queue</h1>
           <p className="text-sm text-slate-500">Payments the model was unsure about. Riskiest first.</p>
         </div>
         <label className="text-sm">
@@ -64,7 +64,7 @@ export default function ReviewQueue() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-64 flex-1">
                   <div className="flex items-center gap-3">
-                    <Link to={`/payments/${p.id}`} className="font-mono text-sm text-indigo-600 hover:underline">{p.id}</Link>
+                    <Link to={`/payments/${p.id}`} className="font-mono text-sm text-brand-600 hover:underline">{p.id}</Link>
                     <span className="text-lg font-semibold">{inr(p.amount)}</span>
                     <span className="text-sm text-slate-500">{p.payment_method.replace("_", " ")} · risk {p.risk_score.toFixed(3)}</span>
                   </div>

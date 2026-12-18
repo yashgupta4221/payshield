@@ -37,7 +37,7 @@ export default function Payments() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Payments</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Payments</h1>
         <p className="text-sm text-slate-500">Newest first. Click a payment to see why it was approved, reviewed or blocked. For simulated payments, “Model check” marks the model's mistakes.</p>
       </header>
 
@@ -45,7 +45,7 @@ export default function Payments() {
         {FILTERS.map((f) => (
           <button key={f.value} onClick={() => { setStatus(f.value); setPage(0); }}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-              status === f.value ? "bg-indigo-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
+              status === f.value ? "bg-brand-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
             {f.label}
           </button>
         ))}
@@ -76,7 +76,7 @@ export default function Payments() {
                 {rows.map((p) => (
                   <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50">
                     <td className="py-2 pr-4 font-mono text-xs">
-                      <Link to={`/payments/${p.id}`} className="text-indigo-600 hover:underline">{p.id}</Link>
+                      <Link to={`/payments/${p.id}`} className="text-brand-600 hover:underline">{p.id}</Link>
                     </td>
                     <td className="py-2 pr-4 text-slate-600">{p.customer_id}</td>
                     <td className="py-2 pr-4 text-right tabular-nums">{inr(p.amount)}</td>

@@ -22,7 +22,7 @@ export default function PaymentDetail() {
 
   return (
     <div className="space-y-6">
-      <Link to="/payments" className="text-sm text-indigo-600 hover:underline">← All payments</Link>
+      <Link to="/payments" className="text-sm text-brand-600 hover:underline">← All payments</Link>
 
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-mono text-xl font-semibold text-slate-900">{p.id}</h1>

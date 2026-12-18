@@ -5,7 +5,7 @@ import { Card, ErrorBox, Loading, Stat, inr, pct } from "../components/ui.jsx";
 
 export const CB_STATUS = {
   open: "bg-amber-50 text-amber-700 ring-amber-200",
-  submitted: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  submitted: "bg-brand-50 text-brand-700 ring-brand-200",
   won: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   lost: "bg-rose-50 text-rose-700 ring-rose-200",
   accepted: "bg-slate-100 text-slate-600 ring-slate-200",
@@ -36,11 +36,11 @@ export default function Chargebacks() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Chargebacks</h1>
+          <h1 className="text-xl font-semibold text-slate-900">Chargebacks</h1>
           <p className="text-sm text-slate-500">Customers disputing approved payments. Collect evidence before the deadline, or accept and refund.</p>
         </div>
         <button onClick={simulate} disabled={busy}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+          className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50">
           {busy ? "Opening…" : "Simulate 15 disputes"}
         </button>
       </header>
@@ -59,7 +59,7 @@ export default function Chargebacks() {
       <div className="flex gap-2">
         {["", "open", "submitted", "won", "lost", "accepted"].map((f) => (
           <button key={f} onClick={() => setFilter(f)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${filter === f ? "bg-indigo-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium ${filter === f ? "bg-brand-700 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}>
             {f || "All"}
           </button>
         ))}
@@ -83,7 +83,7 @@ export default function Chargebacks() {
                 const left = daysLeft(c.due_by);
                 return (
                   <tr key={c.id} className="border-b border-slate-100 hover:bg-slate-50">
-                    <td className="py-2 font-mono text-xs"><Link to={`/chargebacks/${c.id}`} className="text-indigo-600 hover:underline">{c.id}</Link></td>
+                    <td className="py-2 font-mono text-xs"><Link to={`/chargebacks/${c.id}`} className="text-brand-600 hover:underline">{c.id}</Link></td>
                     <td className="py-2 font-mono text-xs"><Link to={`/payments/${c.payment_id}`} className="text-slate-600 hover:underline">{c.payment_id}</Link></td>
                     <td className="py-2">{REASON[c.reason]}</td>
                     <td className="py-2 text-right tabular-nums">{inr(c.amount)}</td>

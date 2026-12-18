@@ -48,7 +48,7 @@ export default function RiskCheck() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Risk Check</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Risk Check</h1>
         <p className="text-sm text-slate-500">Try any payment and see what PayShield decides, and why.</p>
       </header>
 
@@ -95,10 +95,10 @@ export default function RiskCheck() {
             ))}
           </div>
           <div className="mt-5 flex gap-2">
-            <button onClick={() => run(false)} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+            <button onClick={() => run(false)} className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
               Check risk
             </button>
-            <button onClick={() => run(true)} className="rounded-lg px-4 py-2 text-sm font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50">
+            <button onClick={() => run(true)} className="rounded-lg px-4 py-2 text-sm font-medium text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
               Check and save as payment
             </button>
           </div>

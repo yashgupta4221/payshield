@@ -4,7 +4,7 @@ import { api } from "../api.js";
 import { Card, ErrorBox, Loading, Stat, inr, pct } from "../components/ui.jsx";
 import ModelInsights from "../components/ModelInsights.jsx";
 
-const STATUS_COLORS = { approved: "#10b981", in_review: "#f59e0b", blocked: "#f43f5e" };
+const STATUS_COLORS = { approved: "#2f8257", in_review: "#c27c0e", blocked: "#b4233c" };
 
 export default function Overview() {
   const [stats, setStats] = useState(null);
@@ -50,13 +50,13 @@ export default function Overview() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Overview</h1>
+          <h1 className="text-xl font-semibold text-slate-900">Overview</h1>
           <p className="text-sm text-slate-500">Every payment is scored before it goes through: approve, review or block.</p>
         </div>
         <div className="flex gap-2">
           {[100, 500].map((n) => (
             <button key={n} onClick={() => simulate(n)} disabled={busy}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+              className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-50">
               {busy ? "Simulating…" : `Simulate ${n} payments`}
             </button>
           ))}

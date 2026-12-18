@@ -1,0 +1,41 @@
+"""PayShield API entry point."""
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from payshield.core.config import get_settings
+from payshield.core.database import create_tables, database_is_up
+
+settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_tables()
+    yield
+
+
+app = FastAPI(
+    title="PayShield API",
+    description="Fraud decisions before payment, AI recovery after failure.",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_list,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health", tags=["system"])
+def health():
+    db_ok = database_is_up()
+    return {
+        "service": settings.app_name,
+        "status": "ok" if db_ok else "degraded",
+        "database": "up" if db_ok else "down",
+        "environment": settings.app_env,
+    }
